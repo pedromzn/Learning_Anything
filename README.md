@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/images/logo.png" width="128" alt="Learning Anything" /></p>
+
 # Learning Anything
 
 [![CI](https://github.com/pedromzn/Learning_Anything/actions/workflows/ci.yml/badge.svg)](https://github.com/pedromzn/Learning_Anything/actions/workflows/ci.yml)
@@ -6,11 +8,17 @@
 
 Learn any subject with a course custom-made by **your** AI, studied in an app that runs only on your machine.
 
-You say what you want to learn. Your AI (Claude Code, Codex, Cursor or another) researches the subject on the web and
-**writes the course as JSON files** in `courses/<slug>/`. The local app shows the path, the text lessons, the exercises
+You say what you want to learn. Your AI (Claude Code, Codex, Gemini CLI, Kimi, OpenCode, Copilot…) researches the
+subject on the web and **writes the course as JSON files**. The app shows the path, the text lessons, the exercises
 (graded by the app itself), the narrated videos with pauses for questions, the checkpoint of each module, XP, streaks,
 achievements and the certificate. The app **does not call any AI API**, and the video narration is generated on your
 machine.
+
+<p align="center">
+  <a href="https://github.com/pedromzn/Learning_Anything/releases/latest"><b>⬇ macOS (.dmg)</b></a> ·
+  <a href="https://github.com/pedromzn/Learning_Anything/releases/latest"><b>⬇ Windows (.exe)</b></a> ·
+  <a href="https://github.com/pedromzn/Learning_Anything/releases/latest"><b>⬇ Linux (.AppImage / .deb)</b></a>
+</p>
 
 ![My courses: each course is a book on the shelf](docs/images/home.jpg)
 
@@ -20,31 +28,64 @@ machine.
 | **Teach Mandy** (Feynman technique)                                           | **Focus mode** (pomodoro with webcam)                |
 | ![The student explains the topic out loud to Mandy](docs/images/feynman.jpg)  | ![The focus mode setup](docs/images/focus.jpg)       |
 
-## Requirements
+## Two ways to use it
+
+- **The desktop app** (to learn): download the installer above. Your courses live in `Documents/Learning Anything`;
+  the app starts your AI for you, generates the videos with a button and updates itself.
+- **The web version** (to contribute or test): clone this repository and run `npm run dev`. The repository is the
+  workspace (`courses/`, `requests/`, `data/`), and your AI works in it directly. See [Run from source](#run-from-source).
+
+## Install the desktop app
+
+Download the installer for your system from the
+[latest release](https://github.com/pedromzn/Learning_Anything/releases/latest). The builds are **not code-signed
+yet**, so the system warns you the first time:
+
+- **macOS**: right-click the app in Applications → **Open** → **Open** (or System Settings → Privacy & Security →
+  "Open Anyway"). Unsigned macOS apps cannot update themselves: the app tells you when a new version is out.
+- **Windows**: SmartScreen → **More info** → **Run anyway**. Updates install by themselves.
+- **Linux (AppImage)**: `chmod +x Learning-Anything-*.AppImage`. Updates install by themselves.
+
+Then:
+
+1. Pick your language. Your courses folder is created in `Documents/Learning Anything`; the home screen offers the
+   four example courses.
+2. Open **Your AI**: choose an installed agent and press **Test**. Each agent signs in once with its own CLI, in a
+   terminal (`claude`, `codex login`, `gemini`…). No agent? Every step also shows a prompt to paste into any AI opened
+   in your courses folder.
+3. **New course** → fill in the brief → **Run with <your AI>**. The course appears as your AI writes it.
+4. In **Profile → Optional parts**, install the voice (narrated videos and Mandy's voice) and Mandy's ears (Whisper).
+   On a course page, **Generate videos** renders the video lessons on your computer.
+
+## Requirements (web version)
 
 - **Node.js 24 LTS** (recommended; 22.13 or newer works)
-- **ffmpeg** on the PATH (to generate videos and for the Feynman lesson to hear you): `brew install ffmpeg` (macOS),
-  `sudo apt install ffmpeg` (Debian/Ubuntu), `winget install Gyan.FFmpeg` (Windows)
 - An AI with access to this repository, to create courses (Claude Code, Codex, Cursor…)
 - For the video voice: [**uv**](https://docs.astral.sh/uv/) (`brew install uv`, `winget install astral-sh.uv` or
-  `curl -LsSf https://astral.sh/uv/install.sh | sh`) or Python 3.10+; `npm run voice:install` takes care of the rest
+  `curl -LsSf https://astral.sh/uv/install.sh | sh`) or Python 3.10–3.13; the **Optional parts** panel (or
+  `npm run voice:install`) takes care of the rest
+- Optional: **ffmpeg** on the PATH (`brew install ffmpeg`, `sudo apt install ffmpeg`, `winget install Gyan.FFmpeg`).
+  Without it, the app uses the one that ships with the video renderer; with it, videos are cut into 6-second segments
+  and start playing sooner
 - Optional, for Mandy to really talk in the Feynman lesson: [Ollama](https://ollama.com/download)
 
 Don't want to install by hand? Ask your AI: _"set up my machine for Learning Anything"_. It follows the
 [`setup-machine`](.claude/skills/setup-machine/SKILL.md) skill, checks what you have and asks before downloading.
 
-## Quick start
+## Run from source
 
 ```bash
 git clone https://github.com/pedromzn/Learning_Anything.git
 cd Learning_Anything
 npm install
-npm run setup   # checks the machine and asks what to install (voice, Whisper, focus mode)
-npm run dev
+npm run setup          # checks the machine and asks what to install (voice, Whisper, focus mode)
+npm run dev            # the web version, http://localhost:3040
+npm run desktop:dev    # the desktop app, built from this checkout
+npm run desktop:build  # an installer for this system, in release/
 ```
 
-Open **http://localhost:3040**. Three sample courses come with module 1 ready (Quantum physics, Basic Russian and
-Marketing for small businesses, all written in Brazilian Portuguese) so you can see how it works.
+Open **http://localhost:3040**. Four sample courses come with module 1 ready (Quantum physics, Basic Russian, Basic C++
+and Marketing for small businesses, all written in Brazilian Portuguese) so you can see how it works.
 
 ## Create a course with your AI
 
@@ -54,9 +95,11 @@ There are three ways. In all of them, your AI does the research and the writing,
 
 1. In the app, click **New course** and fill in the brief in short steps (topic, scope, level, what you already know,
    hours per week, format, the course language…).
-2. The app saves the request in `requests/<slug>.json` and shows a **ready-made command**.
-3. Paste the command into your AI, opened in this folder. The app's **Creating the course** page watches the folder and lists
-   each file the AI saves, as it happens.
+2. The app saves the request in `requests/<slug>.json`.
+3. With an agent connected in **Your AI**, press **Run with <your AI>**: the app starts it through
+   [ACP](https://agentclientprotocol.com) and shows what it is doing, asking you before it writes. Without one, paste
+   the **ready-made command** into your AI, opened in the courses folder. Either way, the **Creating the course** page
+   watches the folder and lists each file the AI saves, as it happens.
 
 ### 2. Directly in your AI
 
@@ -156,7 +199,7 @@ go to your profile (focused time, focus %, most common distractions). It gives n
 
 The **Community** tab lists courses other people built and shared on this repository. **Install** downloads one,
 checks it with the same rules as your own courses and puts it in _My courses_; the videos are generated on your machine
-(`npm run course:video -- <slug>`).
+(`npm run course:video -- <slug>`, or the **Generate videos** button).
 
 To share one of yours, open the course and press **Share in the community**. The app shows exactly what goes (the
 course files, without your progress, videos or the personal fields of the brief) and then:
@@ -197,7 +240,9 @@ everything before writing: the format, the file names and the same validation as
 | `npm run focus:install`                                              | downloads the focus-mode detector to `data/focus/`                                    |
 | `npm run community:check [-- <file>...]`                             | validates the community bundles (what the pull request check runs)                    |
 | `npm run community:index [-- --out <file>]`                          | builds the community catalog (`index.json`) from the valid bundles                    |
-| `npm run verify`                                                     | typecheck, tests and validation of every course                                       |
+| `npm run agent-kit [-- --check]`                                     | regenerates the desktop's agent kit from AGENTS.md and the skills (or checks it)      |
+| `npm run desktop:dev` / `desktop:build`                              | the desktop app from this checkout / an installer for this system, in `release/`      |
+| `npm run verify`                                                     | typecheck, tests, validation of every course and the agent kit check                  |
 
 ## Folder structure
 
@@ -219,20 +264,28 @@ learning-anything/
 ├── community/courses/  community courses (<slug>.course.json), sent by pull request
 ├── test/fixtures/      a frozen copy of two sample courses for the tests
 ├── voice/              the local Python processes: Kokoro (voice) and Whisper (ear)
-└── docs/               content guide (CONTENT.md), FEYNMAN.md, FOCUS.md, generated schemas
+├── desktop/            the Electron app: main process, preload, keychain, updater
+├── agent-kit/          what the desktop copies into the courses folder for the person's AI (generated)
+└── docs/               content guide (CONTENT.md), FEYNMAN.md, FOCUS.md, the desktop plan, generated schemas
 ```
 
 The format of each file is in [`docs/CONTENT.md`](docs/CONTENT.md).
 
 ## Privacy
 
-- **Nothing leaves your machine.** The app listens only on `127.0.0.1` and sends no telemetry.
-- Your progress (XP, answers, certificates) stays in `data/progress.sqlite`, out of git.
+- **Nothing leaves your machine.** The app listens only on `127.0.0.1`, every API call needs a per-launch session
+  token (another website cannot call it), and it sends no telemetry.
+- Your progress (XP, answers, certificates) stays in `data/progress.sqlite`, out of git (in the desktop app, in the
+  app's data folder). API keys, if an agent needs one, go to the operating system keychain.
+- The desktop app starts **your** agent (Claude Code, Codex…) in your courses folder through ACP: it can write there,
+  never in the app's own files, and asks you before writing. It runs on your account and your plan's limits.
 - The app calls no AI or voice API. What reaches the internet is **your AI**, when it researches the subject, under the
   rules of the tool you use. Avoid putting personal data in the brief.
 - The only connections made by the project itself are optional downloads, always at your request and checked by
   sha256: the voice (`npm run voice:install`), the focus-mode detector (`npm run focus:install` or the app's button) and
-  the Whisper and model for the Feynman lesson (`npm run feynman:install`). Ollama, if you use it, runs on your machine.
+  the Whisper and model for the Feynman lesson (`npm run feynman:install`) — or the buttons in **Profile → Optional
+  parts** — and, the first time you generate a video, the renderer's headless browser. Ollama, if you use it, runs on
+  your machine. The desktop app also checks GitHub Releases for updates.
 - In focus mode, the camera image is processed only in the browser and discarded; nothing is recorded or sent.
 - The **Community** tab reads the public catalog from GitHub only when you open it, and **Install** downloads only the
   course you chose. Sharing sends a course only when you press the button, through your own `gh`; the app never holds a
@@ -254,17 +307,20 @@ material stays free where it is and follows their licenses.
 
 ## Em português
 
-O **Learning Anything** deixa a sua própria IA (Claude Code, Codex, Cursor...) montar um curso sob medida sobre qualquer
-assunto. Clone o repositório, abra na sua ferramenta de IA e peça para ela ler o [`AGENTS.md`](AGENTS.md). A IA pesquisa
-o assunto na web e **escreve o curso como arquivos JSON** em `courses/<slug>/`. O app local (`npm run dev`,
-http://localhost:3040) mostra a trilha, as aulas de texto, os exercícios corrigidos pelo app, os vídeos narrados com
-pausas para perguntas, os checkpoints, XP, sequência e certificados.
+O **Learning Anything** deixa a sua própria IA (Claude Code, Codex, Gemini CLI, Cursor…) montar um curso sob medida
+sobre qualquer assunto. A IA pesquisa o assunto na web e **escreve o curso como arquivos JSON**; o app mostra a trilha,
+as aulas de texto, os exercícios corrigidos pelo app, os vídeos narrados com pausas para perguntas, os checkpoints, XP,
+sequência e certificados.
 
-- A interface existe em inglês e em português do Brasil (escolha na primeira vez que o app abre). Cada curso é escrito
-  na língua da ficha (`brief.language`: `en` ou `pt-BR`); a narração, as legendas e a Mandy seguem essa língua.
-- O app não chama nenhuma API de IA. A narração roda no processador com o Kokoro (Apache 2.0), com vozes em inglês e em
-  português.
-- Requisitos: Node >= 22.13, ffmpeg, uv ou Python 3.10+ para a voz (`npm run voice:install`) e, opcional, o Ollama. Ou
-  peça à sua IA para "preparar a máquina": ela segue a skill `setup-machine`.
-- Valide o que a IA escreve com `npm run course:validate -- <slug>`.
-- Tudo fica na sua máquina; o servidor escuta só em `127.0.0.1`. Licença MIT.
+- **App desktop** (para estudar): baixe o instalador na
+  [última versão](https://github.com/pedromzn/Learning_Anything/releases/latest). Os cursos ficam em
+  `Documentos/Learning Anything`; em **Sua IA** você conecta o seu agente e o app o inicia para escrever o curso; em
+  **Perfil → Partes opcionais** instala a voz e os ouvidos da Mandy; **Gerar vídeos** gera as videoaulas no seu
+  computador. Ele se atualiza sozinho (no macOS, avisa quando há versão nova).
+- **Versão web** (para contribuir ou testar): clone o repositório, `npm install` e `npm run dev`
+  (http://localhost:3040). O repositório é a pasta dos cursos e a sua IA trabalha nele seguindo o
+  [`AGENTS.md`](AGENTS.md). Valide o que a IA escreve com `npm run course:validate -- <slug>`.
+- A interface existe em inglês e em português do Brasil. Cada curso é escrito na língua da ficha (`brief.language`:
+  `en` ou `pt-BR`); a narração, as legendas e a Mandy seguem essa língua.
+- O app não chama nenhuma API de IA. A narração roda no processador com o Kokoro (Apache 2.0).
+- Tudo fica na sua máquina; o servidor escuta só em `127.0.0.1` e exige um token de sessão. Licença MIT.

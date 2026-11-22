@@ -23,6 +23,8 @@ reports.
 | `test/fixtures/`                                 | a frozen copy of two sample courses: the tests read it, never `courses/`                                         |
 | `.github/`                                       | CI, CodeQL, the community check and catalog, releases, Dependabot, issue and PR templates                        |
 | `.claude/skills/`, `.cursor/rules/`, `AGENTS.md` | the instructions for the AI                                                                                      |
+| `desktop/`                                       | the Electron app (main process, preload, keychain, updater); `electron-builder.yml` packs it                     |
+| `agent-kit/`                                     | what the desktop copies into the person's courses folder for their AI — generated, see below                     |
 
 ## Verification (run before opening the pull request)
 
@@ -30,13 +32,22 @@ reports.
 npm run typecheck
 npm test
 npm run course:validate -- --all
-npm run verify       # the three at once
+npm run verify       # the three at once, plus the agent kit check
 npm run format       # Prettier
 ```
 
 If you changed a schema in `shared/`: run `npm run course:schemas` (updates `docs/schemas/`), adjust
 [`docs/CONTENT.md`](docs/CONTENT.md) and the references in `.claude/skills/create-course/reference/`, and confirm that the
 sample courses still pass.
+
+**The agent kit.** `agent-kit/AGENTS.md`, its skills and `agent-kit/.learning/CONTENT.md` are generated from
+[`AGENTS.md`](AGENTS.md), `.claude/skills/` and [`docs/CONTENT.md`](docs/CONTENT.md) (`scripts/agent-kit.ts`). After
+changing any of those, run `npm run agent-kit` and bump `agent-kit/VERSION`, so every desktop workspace gets the update
+(edits the person made are kept). CI fails when the kit is out of date.
+
+**The desktop app.** `npm run desktop:dev` runs it from your checkout; `npm run desktop:build` makes an installer for
+your system in `release/`. The installers for all three systems are built by `.github/workflows/release.yml` on a
+version tag. The plan and the reasons behind it: [`docs/PLAN-DESKTOP.md`](docs/PLAN-DESKTOP.md).
 
 ## Conventions
 

@@ -53,3 +53,25 @@ Each phase ends with `npm run verify` green and one commit.
 5. **Videos in the desktop** — compiled render, browser and ffmpeg on demand.
 6. **Release and docs** — release workflow with the three installers, README with download buttons and screenshots,
    `AGENTS.md` split (developers vs. the person's AI), CONTRIBUTING, PRIVACY, SECURITY, architecture notes.
+
+## 4. Status (2026-11-22)
+
+All six phases are done. Checked on macOS (x64), with the packaged, unsigned app:
+
+- the app starts, installs the agent kit in a fresh courses folder, offers and copies the example courses, and the
+  AI's validator (`node .learning/validate.mjs`) validates them against the running app;
+- the focus-mode files are served from the package; the shell PATH reaches the app (ffmpeg, agents, uv);
+- **a video lesson was rendered end to end inside the packaged app** (narration, Remotion render with the headless
+  browser downloaded into the data folder, HLS, subtitles, poster).
+
+Decisions taken along the way:
+
+- **No asar archive.** Remotion's webpack, esbuild and compositor read and run files from `node_modules`, which a
+  child process cannot do inside an archive. Plain files; a slightly bigger install (~525 MB unpacked on macOS).
+- **ffmpeg is optional.** Without one on the PATH, the app uses the ffmpeg in Remotion's compositor package; its
+  minimal build has no HLS muxer, so the video becomes one segment with a playlist the app writes.
+- **The session token is a cookie** (`HttpOnly`, `SameSite=Strict`), because the page loads video, audio and focus
+  models by URL; the AI's validator gets a separate token that opens `/api/check` only.
+
+Not checked yet (they need the GitHub runners or another machine): the Windows and Linux installers, the release
+workflow end to end, and the update from one version to the next.

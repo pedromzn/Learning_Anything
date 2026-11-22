@@ -193,6 +193,10 @@ npm run verify         # runs the three
 npm run format         # Prettier; code compacted into one line is not accepted
 ```
 
+The desktop app (`desktop/`, `npm run desktop:dev`) copies a kit for the person's AI into their courses folder:
+`agent-kit/`, **generated** from this file, the skills and `docs/CONTENT.md`. If you change any of them, run
+`npm run agent-kit` and bump `agent-kit/VERSION` (`npm run verify` fails otherwise).
+
 The contracts (`shared/`) are the source of truth for the schemas: if you change one, run `npm run course:schemas` and
 update [docs/CONTENT.md](docs/CONTENT.md) and the references in `.claude/skills/create-course/reference/`. See
 [CONTRIBUTING.md](CONTRIBUTING.md).
