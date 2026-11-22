@@ -18,5 +18,5 @@
     "baseUrl": ".",
     "paths": { "@/*": ["web/src/*"], "@shared/*": ["shared/*"] }
   },
-  "include": ["server", "shared", "web/src", "render/src", "scripts", "vite.config.ts"]
+  "include": ["server", "shared", "web/src", "render/src", "scripts", "desktop", "vite.config.ts"]
 }
