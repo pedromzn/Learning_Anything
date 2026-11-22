@@ -1,6 +1,6 @@
 /**
  * Builds the summaries the API returns (list, detail, lesson) by joining what is in the files (`ReadCourse`) with what
- * the person has already done (SQLite). This is where the "unlocked", "current module" and "completed" rules live.
+ * the person has  already done (SQLite). This is where the "unlocked", "current module" and "completed" rules live.
  */
 
 import type { LessonDetail, LessonSummary, CourseDetail, CourseSummary, ModuleSummary } from '../../shared/api.js'
