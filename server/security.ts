@@ -11,7 +11,8 @@
  *    Another site cannot read the cookie, and its requests do not carry it. Scripts (the AI's validator, the tests)
  *    send the token in the `X-LA-Token` header instead.
  *
- * The token is random per process (or `LA_API_TOKEN`, set by the desktop main process). Rotating it is a restart.
+ * The token is random per process (or `LA_API_TOKEN`, for a fixed one in development — removed from the environment as
+ * soon as it is read, so no child process inherits it). Rotating it is a restart.
  * Copied from Find Dreams (which uses a header and a meta tag), adapted to a page that loads media from the API.
  */
 
@@ -22,6 +23,8 @@ export const TOKEN_HEADER = 'x-la-token'
 export const TOKEN_COOKIE = 'la_session'
 
 export const sessionToken: string = process.env.LA_API_TOKEN || randomBytes(32).toString('base64url')
+// never leave it in the environment: every agent the app starts inherits it, and the AI must not get the page's session
+delete process.env.LA_API_TOKEN
 
 /**
  * A second, narrow token for the AI's validator in a workspace (`.learning/session.json`): it opens `/api/check`

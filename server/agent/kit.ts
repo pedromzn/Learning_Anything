@@ -13,8 +13,17 @@
  * Copied from Find Dreams' `server/agent/kit.ts`.
  */
 
-import { createHash } from 'node:crypto'
-import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
+import { createHash, randomBytes } from 'node:crypto'
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  realpathSync,
+  renameSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs'
 import path from 'node:path'
 import { z } from 'zod'
 import { SCHEMAS } from '../../scripts/course.js'
@@ -47,9 +56,16 @@ const hash = (content: Buffer | string) => createHash('sha256').update(content).
  */
 function writeAtomic(target: string, content: string | Buffer, mode?: number) {
   mkdirSync(path.dirname(target), { recursive: true })
-  const temp = `${target}.${process.pid}.tmp`
-  writeFileSync(temp, content, mode === undefined ? undefined : { mode })
-  renameSync(temp, target)
+  // the folder must still be inside the workspace once links are resolved: a symlinked `.learning` must not redirect
+  const workspace = realpathSync(config.workspaceFolder)
+  const folder = realpathSync(path.dirname(target))
+  if (folder !== workspace && !folder.startsWith(workspace + path.sep)) {
+    throw new Error(`Refusing to write outside the workspace: ${target}`)
+  }
+  // an unpredictable temp name, created exclusively ('wx' fails on anything already there, a symlink included)
+  const temp = path.join(folder, `.${path.basename(target)}.${randomBytes(8).toString('hex')}.tmp`)
+  writeFileSync(temp, content, { flag: 'wx', ...(mode === undefined ? {} : { mode }) })
+  renameSync(temp, path.join(folder, path.basename(target)))
 }
 
 /** Every file of the kit, as POSIX paths relative to it (VERSION stays in the app). */
