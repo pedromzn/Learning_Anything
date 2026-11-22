@@ -19,3 +19,7 @@ __pycache__/
 # local Claude Code state
 .claude/scheduled_tasks.lock
 .claude/settings.local.json
+
+# the desktop build
+dist-desktop/
+release/

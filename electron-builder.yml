@@ -1,0 +1,59 @@
+# The desktop installers (electron-builder 26; copied from Find Dreams). Built by .github/workflows/release.yml on a
+# `v*` tag, one runner per system; or locally: npm run desktop:build
+appId: io.github.pedromzn.learninganything
+productName: Learning Anything
+copyright: Learning Anything contributors
+directories:
+  output: release
+  buildResources: build
+files:
+  - dist/**
+  - dist-desktop/**
+  - package.json
+  - '!**/*.map'
+# Real files, outside the asar archive: Python reads the workers, the renderer bundles render/ and reads its assets,
+# and the agent kit and the example courses are copied into the person's workspace
+extraResources:
+  - from: agent-kit
+    to: agent-kit
+  - from: voice
+    to: voice
+    filter: ['*.py', 'requirements*.txt']
+  - from: render
+    to: render
+    filter: ['src/**', 'tsconfig.json']
+  - from: courses
+    to: examples
+    filter: ['**/*.json', '!**/*.video.json']
+asarUnpack:
+  - node_modules/@remotion/**
+  - node_modules/remotion/**
+mac:
+  category: public.app-category.education
+  target:
+    - target: dmg
+      arch: [x64, arm64]
+    # the zip is what electron-updater reads on macOS (latest-mac.yml)
+    - target: zip
+      arch: [x64, arm64]
+  # unsigned until the certificates exist: the README explains how to open it
+  identity: null
+  extendInfo:
+    NSMicrophoneUsageDescription: Learning Anything uses the microphone only in Mandy's lesson, transcribed on this computer.
+    NSCameraUsageDescription: Learning Anything uses the camera only in focus mode, processed on this computer and never recorded.
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+linux:
+  category: Education
+  target: [AppImage, deb]
+  maintainer: Learning Anything contributors
+publish:
+  provider: github
+  owner: pedromzn
+  repo: Learning_Anything
+  releaseType: draft

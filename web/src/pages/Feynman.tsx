@@ -28,7 +28,7 @@ import {
 } from '@shared/feynman'
 import { api, useData } from '@/lib/api'
 import { announce } from '@/lib/rewards'
-import { Button, LinkButton, Loading, Command, ScreenError, Panel, Badge, join } from '@/components/ui'
+import { Button, LinkButton, Loading, ScreenError, Panel, Badge, join } from '@/components/ui'
 import { Speech } from '@/feynman/speech'
 import { MicRecorder } from '@/feynman/microphone'
 import { Orb, type OrbState } from '@/feynman/Orb'
@@ -442,7 +442,9 @@ function Start({
         {(!block.mandy.listener || !block.mandy.voice || !block.mandy.ollama) && (
           <div className="mt-3">
             <p className="mb-2 text-ink-faint">{t.feynman.toEnable}</p>
-            <Command text="npm run feynman:install" />
+            <LinkButton to="/profile" variant="subtle" size="small">
+              {t.setup.title}
+            </LinkButton>
           </div>
         )}
       </Panel>

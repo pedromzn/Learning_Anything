@@ -1,16 +1,18 @@
-/** The brand: a notebook with a bookmark ribbon. It is the app icon and the favicon. Colors come from the theme. */
+/**
+ * The brand: the Learning Anything mascot — a moss-haired chibi elf. The same artwork is the app icon
+ * (`build/icon.png`, on the macOS grid) and the favicon (`web/public/icon.png`).
+ */
 export function Brand({ size = 32, className }: { size?: number; className?: string }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 32 32" fill="none" className={className} aria-hidden>
-      <rect x="5" y="3.5" width="22" height="25" rx="3.5" fill="var(--accent)" />
-      <rect x="9" y="3.5" width="18" height="25" rx="3" fill="var(--card)" />
-      <path
-        d="M12.5 10.5h10M12.5 14.5h10M12.5 18.5h7"
-        stroke="var(--ink-faint)"
-        strokeWidth="1.4"
-        strokeLinecap="round"
-      />
-      <path d="M21 3.5v8.5l2-1.6 2 1.6V3.5z" fill="var(--info)" />
-    </svg>
+    <img
+      src="/icon.png"
+      width={size}
+      height={size}
+      alt=""
+      aria-hidden
+      draggable={false}
+      className={`shrink-0 select-none ${className ?? ''}`}
+      style={{ width: size, height: size }}
+    />
   )
 }

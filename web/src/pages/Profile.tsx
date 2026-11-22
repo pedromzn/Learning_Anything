@@ -11,6 +11,7 @@ import { ACHIEVEMENT_CATEGORIES, DAILY_GOALS } from '@shared/gamification'
 import { api, useData } from '@/lib/api'
 import { Bar, Button, Loading, Header, ScreenError, Panel, Badge, join } from '@/components/ui'
 import { FocusSection } from '@/focus/FocusSection'
+import { SetupSection } from '@/setup/SetupSection'
 import { format, useLanguage, useT } from '@/i18n'
 import { LANGUAGE_DATA, LANGUAGES } from '@shared/languages'
 
@@ -191,6 +192,8 @@ export default function Profile() {
       </section>
 
       <FocusSection />
+
+      <SetupSection />
 
       <LanguageSetting />
 

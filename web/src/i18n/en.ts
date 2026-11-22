@@ -66,8 +66,8 @@ export const en = {
     lesson_not_ready: 'This lesson is not ready yet.',
     no_hint: 'There are no more hints for this exercise.',
     no_audio: 'Not enough audio came through. Speak a little closer to the microphone.',
-    no_listener: 'Speech recognition is not installed. Run `npm run feynman:install` (once).',
-    no_voice: 'The voice is not installed. Run `npm run voice:install`.',
+    no_listener: "Speech recognition is not installed: install Mandy's ears in Profile → Optional parts (once).",
+    no_voice: 'The voice is not installed: install it in Profile → Optional parts.',
     no_explanation: 'Explain something to Mandy before asking for the evaluation.',
     format: 'Send the audio as audio/webm, audio/ogg or audio/mp4.',
     invalid: 'Invalid data.',
@@ -117,6 +117,27 @@ export const en = {
   },
 
   /** the command the person pastes into their AI */
+  setup: {
+    title: 'Optional parts',
+    note: 'Everything works without them; each one adds something. They are installed on this computer, once.',
+    install: 'Install',
+    installing: 'Installing… (a few minutes)',
+    retry: 'Try again',
+    voice: 'Voice (Kokoro)',
+    voiceNote: 'Narrates the video lessons and gives Mandy a voice. About 350 MB; needs Python 3.10–3.13 or uv.',
+    listener: "Mandy's ears (Whisper)",
+    listenerNote: 'Lets you explain out loud in the Feynman lesson. Installs the voice too.',
+    ollama: 'Ollama',
+    ollamaNote: 'A local model for a real conversation with Mandy and the teacher. Install it from ollama.com.',
+    ollamaOk: (model: string | null) => (model ? `Running, with ${model}.` : 'Running.'),
+    ffmpegOk: 'Found.',
+    ffmpegNote: 'Needed for Mandy to hear you and to make the videos. Install it with your system’s package manager.',
+    folderNote: 'Your courses are plain files in a folder of yours.',
+    revealFolder: 'Show the courses folder',
+    chooseFolder: 'Choose another folder',
+    addExamples: (n: number) => `Add the ${n} example courses`,
+  },
+
   agent: {
     title: 'Your AI',
     note: 'The app does not write courses on its own: your AI does. Connect it here and the app starts it for you, or keep pasting the prompt into it.',
@@ -477,8 +498,8 @@ export const en = {
 
   video: {
     noNarration: 'No narration',
-    noNarrationNote1: 'To hear the voice, run',
-    noNarrationNote2: 'and generate the video again with',
+    noNarrationNote:
+      'To hear the voice, install it in Profile → Optional parts and generate the video again (Generate videos, on the course page).',
     pause: 'Pause for you to answer',
     resumeVideo: 'Continue the video',
     rewatchSegment: 'Rewatch the part',
@@ -644,8 +665,8 @@ export const en = {
     doneAsking: 'Done, I asked',
     fromPart: (label: string) => `From: ${label}`,
     scriptNote:
-      'Without Ollama, Mandy reads the part of the course closest to your question. For a real conversation, run npm run feynman:install.',
-    noListener: 'Whisper is not installed, so type your question (npm run feynman:install).',
+      "Without Ollama, Mandy reads the part of the course closest to your question. For a real conversation, install Ollama and Mandy's ears (Profile → Optional parts).",
+    noListener: 'Whisper is not installed, so type your question (or install it in Profile → Optional parts).',
     noVoice: 'The voice is not installed: Mandy answers in writing.',
     failed: 'Mandy could not answer. Try again.',
     /** what Mandy says (in the COURSE language) */

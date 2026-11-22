@@ -149,10 +149,7 @@ function Player({
             <SpeakerSlash size={14} aria-hidden />
             {t.video.noNarration}
           </Badge>
-          <span>
-            {t.video.noNarrationNote1} <code className="font-mono text-ink">npm run voice:install</code>{' '}
-            {t.video.noNarrationNote2} <code className="font-mono text-ink">--forcar</code>.
-          </span>
+          <span>{t.video.noNarrationNote}</span>
         </div>
       ) : null}
 

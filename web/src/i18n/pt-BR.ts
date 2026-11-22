@@ -57,8 +57,8 @@ export const ptBR: Dictionary = {
     lesson_not_ready: 'Esta aula ainda não está pronta.',
     no_hint: 'Não há mais dicas para este exercício.',
     no_audio: 'Não chegou áudio suficiente. Fale um pouco mais perto do microfone.',
-    no_listener: 'O ouvido não está instalado. Rode `npm run feynman:install` (uma vez).',
-    no_voice: 'A voz não está instalada. Rode `npm run voice:install`.',
+    no_listener: 'O ouvido não está instalado: instale os ouvidos da Mandy em Perfil → Partes opcionais (uma vez).',
+    no_voice: 'A voz não está instalada: instale em Perfil → Partes opcionais.',
     no_explanation: 'Explique alguma coisa para a Mandy antes de pedir a avaliação.',
     format: 'Mande o áudio como audio/webm, audio/ogg ou audio/mp4.',
     invalid: 'Dados inválidos.',
@@ -104,6 +104,28 @@ export const ptBR: Dictionary = {
     requestedOn: (level, data) => `${level}, pedido em ${data}`,
     cancelRequest: (topic) => `Cancelar o pedido ${topic}`,
     track: 'Acompanhar a IA escrevendo',
+  },
+
+  setup: {
+    title: 'Partes opcionais',
+    note: 'Tudo funciona sem elas; cada uma acrescenta algo. São instaladas neste computador, uma vez.',
+    install: 'Instalar',
+    installing: 'Instalando… (alguns minutos)',
+    retry: 'Tentar de novo',
+    voice: 'Voz (Kokoro)',
+    voiceNote: 'Narra as videoaulas e dá voz à Mandy. Cerca de 350 MB; precisa de Python 3.10–3.13 ou do uv.',
+    listener: 'Ouvidos da Mandy (Whisper)',
+    listenerNote: 'Permite explicar em voz alta na lição Feynman. Instala a voz também.',
+    ollama: 'Ollama',
+    ollamaNote: 'Um modelo local para uma conversa de verdade com a Mandy e o professor. Instale pelo ollama.com.',
+    ollamaOk: (model: string | null) => (model ? `Rodando, com ${model}.` : 'Rodando.'),
+    ffmpegOk: 'Encontrado.',
+    ffmpegNote:
+      'Necessário para a Mandy ouvir você e para gerar os vídeos. Instale pelo gerenciador de pacotes do sistema.',
+    folderNote: 'Seus cursos são arquivos comuns numa pasta sua.',
+    revealFolder: 'Mostrar a pasta dos cursos',
+    chooseFolder: 'Escolher outra pasta',
+    addExamples: (n: number) => `Adicionar os ${n} cursos de exemplo`,
   },
 
   agent: {
@@ -463,8 +485,8 @@ export const ptBR: Dictionary = {
 
   video: {
     noNarration: 'Sem narração',
-    noNarrationNote1: 'Para ouvir a voz, rode',
-    noNarrationNote2: 'e gere o vídeo de novo com',
+    noNarrationNote:
+      'Para ouvir a voz, instale-a em Perfil → Partes opcionais e gere o vídeo de novo (Gerar vídeos, na página do curso).',
     pause: 'Pausa para você responder',
     resumeVideo: 'Continuar o vídeo',
     rewatchSegment: 'Rever o trecho',
@@ -627,8 +649,8 @@ export const ptBR: Dictionary = {
     doneAsking: 'Pronto, perguntei',
     fromPart: (label) => `Fonte: ${label}`,
     scriptNote:
-      'Sem o Ollama, a Mandy lê a parte do curso mais próxima da sua pergunta. Para uma conversa de verdade, rode npm run feynman:install.',
-    noListener: 'O Whisper não está instalado, então digite a sua pergunta (npm run feynman:install).',
+      'Sem o Ollama, a Mandy lê a parte do curso mais próxima da sua pergunta. Para uma conversa de verdade, instale o Ollama e os ouvidos da Mandy (Perfil → Partes opcionais).',
+    noListener: 'O Whisper não está instalado, então digite a sua pergunta (ou instale em Perfil → Partes opcionais).',
     noVoice: 'A voz não está instalada: a Mandy responde por escrito.',
     failed: 'A Mandy não conseguiu responder. Tente de novo.',
     utterances: {

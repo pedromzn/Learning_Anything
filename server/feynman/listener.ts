@@ -54,7 +54,8 @@ export function listenerInstalled(): boolean {
   return existsSync(enginePython()) && packageInstalled() && existsSync(whisperModelFolder(whisperSize()))
 }
 
-export const LISTENER_HELP = 'Run `npm run feynman:install` (installs local Whisper, once).'
+export const LISTENER_HELP =
+  "Install Mandy's ears (local Whisper) in Profile → Optional parts, or run `npm run feynman:install` (once)."
 
 const whisper = new PythonProcess(
   'listener (Whisper)',

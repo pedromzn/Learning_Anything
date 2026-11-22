@@ -8,6 +8,7 @@ import { ArrowsClockwise, BookOpenText, Barbell, PlayCircle, Plus, Trash } from 
 import type { CourseSummary, Panel as DadosDoPainel } from '@shared/api'
 import type { ReviewToday } from '@shared/review'
 import { api, useData, useCourseEvents } from '@/lib/api'
+import { ExamplesButton } from '@/setup/SetupSection'
 import { Bar, LinkButton, Loading, Command, ScreenError, Panel, Badge, join } from '@/components/ui'
 import { CourseCover } from '@/course/CourseCover'
 import { format, useT } from '@/i18n'
@@ -223,6 +224,9 @@ export default function Home() {
             <LinkButton to="/new" className="mt-6">
               {t.home.createFirst}
             </LinkButton>
+            <div>
+              <ExamplesButton onAdded={() => void reload()} />
+            </div>
           </Panel>
         ) : (
           <div className="mt-6 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">

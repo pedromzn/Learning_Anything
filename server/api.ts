@@ -16,6 +16,8 @@ import { requestsRouter } from './routes/requests.js'
 import { communityRouter } from './routes/community.js'
 import { agentKitRouter } from './routes/agentKit.js'
 import { agentsRouter } from './routes/agents.js'
+import { setupRouter } from './routes/setup.js'
+import { config } from './config.js'
 
 export const apiRouter = Router()
 
@@ -34,11 +36,19 @@ async function voiceEngine(): Promise<string | undefined> {
 
 apiRouter.get('/health', async (_req, res) => {
   const engine = await voiceEngine()
-  res.json({ data: { ok: true, courses: listSlugs().length, ...(engine ? { voiceEngine: engine } : {}) } })
+  res.json({
+    data: {
+      ok: true,
+      courses: listSlugs().length,
+      desktop: config.separateWorkspace,
+      ...(engine ? { voiceEngine: engine } : {}),
+    },
+  })
 })
 
 apiRouter.use('/', agentKitRouter)
 apiRouter.use('/', agentsRouter)
+apiRouter.use('/', setupRouter)
 apiRouter.use('/courses', feynmanRouter)
 apiRouter.use('/courses', teacherRouter)
 apiRouter.use('/courses', coursesRouter)

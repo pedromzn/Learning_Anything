@@ -29,47 +29,55 @@
     "feynman:install": "tsx scripts/feynman.ts install",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "agent-kit": "tsx scripts/agent-kit.ts"
+    "agent-kit": "tsx scripts/agent-kit.ts",
+    "desktop:compile": "tsx scripts/build-desktop.ts",
+    "desktop:dev": "npm run build && npm run desktop:compile && electron .",
+    "desktop:build": "npm run build && npm run desktop:compile && electron-builder --publish never",
+    "desktop:release": "npm run build && npm run desktop:compile && electron-builder --publish always"
   },
   "dependencies": {
     "@agentclientprotocol/sdk": "2.8.0",
+    "@mediapipe/tasks-vision": "1.1.1",
+    "@remotion/bundler": "4.0.541",
+    "@remotion/renderer": "4.0.541",
+    "electron-updater": "6.8.12",
+    "express": "4.22.3",
+    "katex": "0.18.11",
+    "react": "19.1.1",
+    "react-dom": "19.1.1",
+    "remotion": "4.0.541",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
     "@fontsource-variable/fraunces": "5.2.8",
     "@fontsource-variable/geist-mono": "5.3.0",
     "@fontsource-variable/instrument-sans": "5.3.0",
     "@fontsource-variable/unbounded": "5.3.0",
-    "@mediapipe/tasks-vision": "1.1.1",
     "@phosphor-icons/react": "2.1.10",
-    "@remotion/bundler": "4.0.541",
-    "@remotion/renderer": "4.0.541",
     "@tailwindcss/vite": "4.1.14",
-    "@vitejs/plugin-react": "4.7.0",
-    "express": "4.22.3",
-    "hls.js": "1.6.13",
-    "katex": "0.18.11",
-    "react": "19.1.1",
-    "react-dom": "19.1.1",
-    "react-markdown": "9.1.0",
-    "react-router-dom": "7.18.5",
-    "rehype-katex": "7.0.1",
-    "remark-gfm": "4.0.1",
-    "remark-math": "6.0.0",
-    "remotion": "4.0.541",
-    "tailwindcss": "4.1.14",
-    "tsx": "4.20.6",
-    "vite": "6.4.6",
-    "zod": "4.6.7",
-    "zustand": "5.0.8"
-  },
-  "devDependencies": {
     "@types/express": "4.17.21",
     "@types/katex": "0.16.8",
     "@types/node": "24.19.2",
     "@types/react": "19.1.16",
     "@types/react-dom": "19.1.9",
+    "@vitejs/plugin-react": "4.7.0",
+    "electron": "45.4.1",
+    "electron-builder": "26.18.1",
+    "esbuild": "0.25.12",
     "happy-dom": "21.0.4",
+    "hls.js": "1.6.13",
     "prettier": "3.3.3",
+    "react-markdown": "9.1.0",
+    "react-router-dom": "7.18.5",
+    "rehype-katex": "7.0.1",
+    "remark-gfm": "4.0.1",
+    "remark-math": "6.0.0",
+    "tailwindcss": "4.1.14",
+    "tsx": "4.20.6",
     "typescript": "5.9.3",
-    "vitest": "4.1.12"
+    "vite": "6.4.6",
+    "vitest": "4.1.12",
+    "zustand": "5.0.8"
   },
   "repository": {
     "type": "git",
@@ -80,6 +88,9 @@
   },
   "homepage": "https://github.com/pedromzn/Learning_Anything#readme",
   "overrides": {
-    "katex": "$katex"
-  }
+    "katex": "$katex",
+    "minimatch@>=7.0.0 <11.0.1": "11.0.9"
+  },
+  "main": "dist-desktop/main.js",
+  "author": "Learning Anything contributors"
 }
