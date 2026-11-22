@@ -13,7 +13,7 @@
  */
 
 import { createHash } from 'node:crypto'
-import { spawn } from 'node:child_process'
+import { spawn, type ChildProcess } from 'node:child_process'
 import { existsSync, mkdirSync, promises as fs, writeFileSync } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
@@ -101,9 +101,41 @@ export function pausesOf(script: Script, starts: number[], durations: number[]):
  * read-only in some installs (the Linux AppImage), the data folder never is.
  */
 function startRenderer(folder: string) {
+  const child = launchRenderer(folder)
+  renderers.add(child)
+  child.on('close', () => renderers.delete(child))
+  return child
+}
+
+/**
+ * Renderers still running when the app quits (a person closing it mid-video): end each one with its whole tree — the
+ * renderer starts a headless Chrome, which would otherwise keep running on its own.
+ */
+const renderers = new Set<ChildProcess>()
+process.once('exit', () => {
+  for (const child of renderers) killTree(child)
+})
+
+function killTree(child: ChildProcess) {
+  if (!child.pid || child.exitCode !== null) return
+  try {
+    if (process.platform === 'win32') spawn('taskkill', ['/pid', String(child.pid), '/T', '/F'], { stdio: 'ignore' })
+    // POSIX: the renderer leads its own process group (detached), so the group signal reaches Chrome too
+    else process.kill(-child.pid, 'SIGKILL')
+  } catch {
+    child.kill('SIGKILL')
+  }
+}
+
+function launchRenderer(folder: string) {
   const compiled = process.env.LA_RENDER_CLI
+  const detached = process.platform !== 'win32'
   if (!compiled) {
-    return spawn('npx', ['tsx', 'render/src/cli.ts', folder], { cwd: config.root, shell: process.platform === 'win32' })
+    return spawn('npx', ['tsx', 'render/src/cli.ts', folder], {
+      cwd: config.root,
+      shell: process.platform === 'win32',
+      detached,
+    })
   }
   const cwd = path.join(config.dataFolder, 'render')
   mkdirSync(cwd, { recursive: true })
@@ -111,6 +143,7 @@ function startRenderer(folder: string) {
   return spawn(process.execPath, [compiled, folder], {
     cwd,
     env: { ...process.env, ELECTRON_RUN_AS_NODE: '1', ...esbuildBinary() },
+    detached,
   })
 }
 
@@ -152,7 +185,7 @@ function renderVideo(folder: string, onProgress?: (m: string) => void): Promise<
     let output = ''
     let childError = ''
     const limit = setTimeout(() => {
-      child.kill()
+      killTree(child)
       reject(new Error('The render took more than 30 minutes and was stopped.'))
     }, RENDER_TIME_MS)
     child.stdout.on('data', (d: Buffer) => (output += d.toString()))
