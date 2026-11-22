@@ -2,3 +2,7 @@
 community/courses/*.course.json
 # Course files are written by the AI and checked by `course:validate`, not by the formatter.
 courses/
+# Generated from AGENTS.md, the skills and docs/CONTENT.md by `npm run agent-kit` (checked by `agent-kit -- --check`).
+agent-kit/AGENTS.md
+agent-kit/.claude/
+agent-kit/.learning/

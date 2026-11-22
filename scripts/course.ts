@@ -66,6 +66,31 @@ export function readArgs(argv: string[]): Args {
 
 // ── reading helpers ────────────────────────────────────────────────────────
 
+/**
+ * The commands the output points to. In the repository (the web version) they are the npm scripts; in a separate
+ * workspace (the desktop app) the AI has no npm: it has the validator the app writes there, and the videos are a
+ * button in the app.
+ */
+export const commands = {
+  validate: (slug: string) =>
+    config.separateWorkspace ? `node .learning/validate.mjs ${slug}` : `npm run course:validate -- ${slug}`,
+  video: (slug: string) =>
+    config.separateWorkspace
+      ? `the "Generate videos" button on the course page of the app`
+      : `npm run course:video -- ${slug}`,
+}
+
+/** Runs `status` or `validate` and returns what the CLI would print: the server answers the AI's validator with it. */
+export function runCheck(command: 'status' | 'validate', argv: string[]): { output: string; code: number } {
+  const out: string[] = []
+  try {
+    const code = command === 'status' ? status(readArgs(argv).positional[0], out) : validate(readArgs(argv), out)
+    return { output: out.join('\n'), code }
+  } catch (error) {
+    return { output: `Error: ${error instanceof Error ? error.message : String(error)}`, code: 1 }
+  }
+}
+
 const minutes = (seconds: number) =>
   `${Math.floor(seconds / 60)}min${String(Math.round(seconds % 60)).padStart(2, '0')}s`
 
@@ -111,7 +136,7 @@ function lessonStatus(course: ReadCourse, a: ReadLesson): VideoStatus | null {
 
 // ── status ───────────────────────────────────────────────────────────────────
 
-export function status(slug: string | undefined): number {
+export function status(slug: string | undefined, out: string[] = []): number {
   const course = requireCourse(slug)
   const lines: string[] = []
   const marker = (ok: boolean) => (ok ? '[ok]      ' : '[missing] ')
@@ -140,10 +165,7 @@ export function status(slug: string | undefined): number {
 
   const withProblem = Object.entries(course.problemsByFile)
   if (withProblem.length) {
-    lines.push(
-      '',
-      `Problems in ${withProblem.length} file(s); run "npm run course:validate -- ${course.id}" for the list.`,
-    )
+    lines.push('', `Problems in ${withProblem.length} file(s); run "${commands.validate(course.id)}" for the list.`)
   }
 
   const step = nextStep(course)
@@ -155,10 +177,9 @@ export function status(slug: string | undefined): number {
       m.lessons.filter((a) => lessonStatus(course, a) === 'no-video' || lessonStatus(course, a) === 'outdated'),
     )
     lines.push('All course files are written and valid.')
-    if (pendingItems.length)
-      lines.push(`${pendingItems.length} video(s) still to render: npm run course:video -- ${course.id}`)
+    if (pendingItems.length) lines.push(`${pendingItems.length} video(s) still to render: ${commands.video(course.id)}`)
   }
-  console.log(lines.join('\n'))
+  out.push(lines.join('\n'))
   return withProblem.length ? 1 : 0
 }
 
@@ -181,7 +202,7 @@ export function problemReport(course: ReadCourse, module: number | null): { text
   return { text: lines.join('\n'), problems: total }
 }
 
-function validateOne(slug: string, module: number | null): number {
+function validateOne(slug: string, module: number | null, out: string[]): number {
   const course = requireCourse(slug)
   const { text, problems } = problemReport(course, module)
   const output: string[] = [`Course ${slug}${module ? `, module ${module}` : ''}`]
@@ -196,30 +217,30 @@ function validateOne(slug: string, module: number | null): number {
   }
   if (problems) {
     output.push(text, `${problems} problem(s) found.`)
-    console.log(output.join('\n'))
+    out.push(output.join('\n'))
     return 1
   }
   output.push('All valid.')
-  console.log(output.join('\n'))
+  out.push(output.join('\n'))
   return 0
 }
 
-export function validate(args: Args): number {
+export function validate(args: Args, out: string[] = []): number {
   if (args.all) {
     const slugs = listSlugs()
     if (!slugs.length) {
-      console.log('No courses in courses/.')
+      out.push('No courses in courses/.')
       return 0
     }
     let failures = 0
     for (const s of slugs) {
-      failures += validateOne(s, null)
-      console.log('')
+      failures += validateOne(s, null, out)
+      out.push('')
     }
-    console.log(failures ? `${failures} course(s) with problems.` : `${slugs.length} valid course(s).`)
+    out.push(failures ? `${failures} course(s) with problems.` : `${slugs.length} valid course(s).`)
     return failures ? 1 : 0
   }
-  return validateOne(args.positional[0] ?? requireCourse(undefined).id, args.module)
+  return validateOne(args.positional[0] ?? requireCourse(undefined).id, args.module, out)
 }
 
 // ── video ────────────────────────────────────────────────────────────────────
@@ -314,9 +335,11 @@ async function main(): Promise<number> {
   const args = readArgs(rest)
   switch (command) {
     case 'status':
-      return status(args.positional[0])
-    case 'validate':
-      return validate(args)
+    case 'validate': {
+      const { output, code } = runCheck(command, rest)
+      console.log(output)
+      return code
+    }
     case 'video':
       return video(args)
     case 'schemas':

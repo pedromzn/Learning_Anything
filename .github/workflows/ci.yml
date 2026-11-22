@@ -29,6 +29,8 @@ jobs:
       - run: npm ci
       - run: npm run format:check
       - run: npm run typecheck
+      # the desktop's agent kit is generated from AGENTS.md, the skills and docs/CONTENT.md: it must be in sync
+      - run: npm run agent-kit -- --check
 
   test:
     name: Tests (${{ matrix.os }}, Node ${{ matrix.node }})

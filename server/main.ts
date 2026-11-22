@@ -20,6 +20,7 @@ import { config } from './config.js'
 import { apiRouter } from './api.js'
 import { handleError } from './errors.js'
 import { checkHostAndOrigin, handOutSession, requireToken, sessionToken } from './security.js'
+import { clearSession, installKit, writeSession } from './agent/kit.js'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 
@@ -56,12 +57,31 @@ export async function createApp({ token = sessionToken }: { token?: string } = {
   return app
 }
 
+/**
+ * What runs once the server listens (dev, \`npm start\` and the desktop app alike): in a separate workspace, the agent
+ * kit and the session file the AI's validator reads. A failure here never stops the app — it only means the AI side is
+ * degraded, and the console says why.
+ */
+export function startServices(port: number, token: string = sessionToken): () => void {
+  try {
+    installKit()
+    writeSession(port, token)
+  } catch (error) {
+    console.warn('The agent kit was not installed in the workspace:', error instanceof Error ? error.message : error)
+  }
+  const cleanup = () => clearSession()
+  process.once('exit', cleanup)
+  return cleanup
+}
+
 const entryPoint = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)
 if (entryPoint) {
   const app = await createApp()
-  app.listen(config.port, config.host, () => {
+  const server = app.listen(config.port, config.host, () => {
+    startServices((server.address() as import('node:net').AddressInfo).port)
     console.log(
       `\n  ✦ Learning Anything at http://${config.host === '0.0.0.0' ? 'localhost' : config.host}:${config.port}\n`,
     )
   })
+  for (const signal of ['SIGINT', 'SIGTERM'] as const) process.once(signal, () => process.exit(0))
 }
