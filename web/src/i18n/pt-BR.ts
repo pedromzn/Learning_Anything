@@ -30,6 +30,7 @@ export const ptBR: Dictionary = {
     newCourse: 'Novo curso',
     community: 'Comunidade',
     profile: 'Perfil',
+    agent: 'Sua IA',
   },
 
   language: {
@@ -103,6 +104,58 @@ export const ptBR: Dictionary = {
     requestedOn: (level, data) => `${level}, pedido em ${data}`,
     cancelRequest: (topic) => `Cancelar o pedido ${topic}`,
     track: 'Acompanhar a IA escrevendo',
+  },
+
+  agent: {
+    title: 'Sua IA',
+    note: 'O app não escreve cursos sozinho: a sua IA escreve. Conecte-a aqui e o app a inicia por você, ou continue colando o pedido nela.',
+    connectTitle: 'Conectar um agente',
+    connectNote:
+      'O app inicia o seu agente pelo ACP (Agent Client Protocol) na pasta onde ficam os seus cursos. Cada agente faz login com a própria CLI, uma vez, no terminal.',
+    connect: 'Conecte sua IA para rodar isto daqui',
+    logins: {
+      gemini: 'Rode `gemini` uma vez no terminal e faça login.',
+      codex:
+        'Usa o seu login do Codex: rode `codex login` uma vez no terminal (plano do ChatGPT ou chave de API da OpenAI).',
+      claude:
+        'Usa o seu login do Claude Code: rode `claude` uma vez no terminal e faça login. A chave de API da Anthropic abaixo é opcional.',
+      kimi: 'Rode `kimi` uma vez no terminal e use /login.',
+      opencode: 'Rode `opencode auth login` uma vez no terminal.',
+      copilot: 'Rode `copilot` uma vez no terminal e faça login no GitHub.',
+    } as Record<string, string>,
+    installed: 'Instalado',
+    viaNpx: 'Disponível via npx',
+    notInstalled: 'Não instalado',
+    howToInstall: 'Como instalar',
+    use: 'Usar este',
+    inUse: 'Em uso',
+    test: 'Testar',
+    testing: 'Testando…',
+    testOk: (ms: number) => `Respondeu em ${(ms / 1000).toFixed(1).replace('.', ',')} s.`,
+    testFailed: 'Não respondeu:',
+    needsCli: (cli: string) => `Precisa da CLI \`${cli}\` instalada e com login (rode uma vez no terminal).`,
+    planLimits: 'Roda na sua própria assinatura: escrever um curso conta nos limites do seu plano.',
+    keys: 'Chaves de API',
+    keysNote:
+      'Só para agentes que usam uma. Ficam no chaveiro do sistema no app desktop (na memória, na versão web); esta página nunca consegue lê-las de volta.',
+    keySet: 'Definida',
+    keyNotSet: 'Não definida',
+    saveKey: 'Salvar chave',
+    clearKey: 'Remover',
+    kit: 'Instruções para a sua IA',
+    kitNote: (version: string) =>
+      `O manual (AGENTS.md) e as skills estão na pasta dos seus cursos, versão ${version}. O app os mantém atualizados.`,
+    kitConflicts: 'Você (ou a sua IA) editou estes arquivos. A versão nova está ao lado de cada um como .new:',
+    keepMine: 'Manter a minha',
+    useNew: 'Usar a nova',
+    run: (agent: string) => `Rodar com ${agent}`,
+    running: 'Sua IA está trabalhando…',
+    runDone: 'Pronto. O curso atualiza sozinho.',
+    runFailed: 'Parou com um erro:',
+    runCancelled: 'Cancelado.',
+    cancel: 'Parar',
+    permissionAsk: 'Sua IA pede permissão:',
+    runs: 'Execuções recentes',
   },
 
   ia: {

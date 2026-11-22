@@ -22,6 +22,7 @@ const Review = lazy(() => import('@/pages/Review'))
 const Community = lazy(() => import('@/pages/Community'))
 const Profile = lazy(() => import('@/pages/Profile'))
 const Certificate = lazy(() => import('@/pages/Certificate'))
+const Agent = lazy(() => import('@/pages/Agent'))
 
 function Screen({ children, immersive }: { children: ReactNode; immersive?: boolean }) {
   return (
@@ -116,6 +117,14 @@ export default function App() {
           element={
             <Screen>
               <Community />
+            </Screen>
+          }
+        />
+        <Route
+          path="/agent"
+          element={
+            <Screen>
+              <Agent />
             </Screen>
           }
         />

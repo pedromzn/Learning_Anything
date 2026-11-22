@@ -15,6 +15,7 @@ import { reviewRouter } from './routes/review.js'
 import { requestsRouter } from './routes/requests.js'
 import { communityRouter } from './routes/community.js'
 import { agentKitRouter } from './routes/agentKit.js'
+import { agentsRouter } from './routes/agents.js'
 
 export const apiRouter = Router()
 
@@ -37,6 +38,7 @@ apiRouter.get('/health', async (_req, res) => {
 })
 
 apiRouter.use('/', agentKitRouter)
+apiRouter.use('/', agentsRouter)
 apiRouter.use('/courses', feynmanRouter)
 apiRouter.use('/courses', teacherRouter)
 apiRouter.use('/courses', coursesRouter)

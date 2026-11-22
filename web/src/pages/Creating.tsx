@@ -12,6 +12,7 @@ import { ArrowLeft, Check, CircleNotch, FileText, WarningCircle } from '@phospho
 import type { CourseDetail, CourseEvent } from '@shared/api'
 import { api, ApiError, useCourseEvents } from '@/lib/api'
 import { LinkButton, Command, Panel, join } from '@/components/ui'
+import { RunWithAgent } from '@/agent/RunWithAgent'
 import { t as texts, useT } from '@/i18n'
 
 interface Written {
@@ -219,7 +220,12 @@ export default function Creating() {
               ))}
             </ol>
           </Panel>
-          {!exists && <Command className="mt-5" label={t.general.pasteIntoYourAI} text={t.ia.createCourse(slug)} />}
+          {!exists && (
+            <>
+              <RunWithAgent className="mt-5" task={{ kind: 'create', slug }} />
+              <Command className="mt-4" label={t.general.pasteIntoYourAI} text={t.ia.createCourse(slug)} />
+            </>
+          )}
           {stages.ready && (
             <LinkButton to={`/courses/${slug}`} className="mt-6 w-full">
               {t.creating.open}

@@ -23,6 +23,11 @@ const delays = new Map<string, NodeJS.Timeout>()
 const DEBOUNCE_MS = 150
 const HEARTBEAT_MS = 25_000
 
+/** Sends one event to every open page (also used by the agent runner: `event: agent`). */
+export function broadcast(event: string, payload: unknown): void {
+  send(event, payload)
+}
+
 function send(event: string, payload: unknown): void {
   const text = `event: ${event}\ndata: ${JSON.stringify(payload)}\n\n`
   for (const res of listeners) res.write(text)

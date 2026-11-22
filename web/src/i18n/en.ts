@@ -38,6 +38,7 @@ export const en = {
     newCourse: 'New course',
     community: 'Community',
     profile: 'Profile',
+    agent: 'Your AI',
   },
 
   language: {
@@ -116,6 +117,57 @@ export const en = {
   },
 
   /** the command the person pastes into their AI */
+  agent: {
+    title: 'Your AI',
+    note: 'The app does not write courses on its own: your AI does. Connect it here and the app starts it for you, or keep pasting the prompt into it.',
+    connectTitle: 'Connect an agent',
+    connectNote:
+      'The app starts your agent through ACP (Agent Client Protocol) in the folder where your courses live. Each agent signs in with its own CLI, once, in a terminal.',
+    connect: 'Connect your AI to run this from here',
+    logins: {
+      gemini: 'Run `gemini` once in a terminal and sign in.',
+      codex: 'Uses your Codex login: run `codex login` once in a terminal (ChatGPT plan or an OpenAI API key).',
+      claude:
+        'Uses your Claude Code login: run `claude` once in a terminal and sign in. An Anthropic API key below is optional.',
+      kimi: 'Run `kimi` once in a terminal and use /login.',
+      opencode: 'Run `opencode auth login` once in a terminal.',
+      copilot: 'Run `copilot` once in a terminal and sign in to GitHub.',
+    } as Record<string, string>,
+    installed: 'Installed',
+    viaNpx: 'Available via npx',
+    notInstalled: 'Not installed',
+    howToInstall: 'How to install',
+    use: 'Use this one',
+    inUse: 'In use',
+    test: 'Test',
+    testing: 'Testing…',
+    testOk: (ms: number) => `It answered in ${(ms / 1000).toFixed(1)} s.`,
+    testFailed: 'It did not answer:',
+    needsCli: (cli: string) => `Needs the \`${cli}\` CLI installed and signed in (run it once in a terminal).`,
+    planLimits: 'Runs on your own subscription: writing a course counts against your plan limits.',
+    keys: 'API keys',
+    keysNote:
+      'Only for agents that use one. Kept in the operating system keychain in the desktop app (in memory in the web version); this page can never read them back.',
+    keySet: 'Set',
+    keyNotSet: 'Not set',
+    saveKey: 'Save key',
+    clearKey: 'Remove',
+    kit: 'Instructions for your AI',
+    kitNote: (version: string) =>
+      `The manual (AGENTS.md) and the skills are in your courses folder, version ${version}. The app keeps them up to date.`,
+    kitConflicts: 'You (or your AI) edited these files. The new version is next to each one as .new:',
+    keepMine: 'Keep mine',
+    useNew: 'Use the new version',
+    run: (agent: string) => `Run with ${agent}`,
+    running: 'Your AI is working…',
+    runDone: 'Done. The course updates by itself.',
+    runFailed: 'It stopped with an error:',
+    runCancelled: 'Cancelled.',
+    cancel: 'Stop',
+    permissionAsk: 'Your AI asks permission:',
+    runs: 'Recent runs',
+  },
+
   ia: {
     createCourse: (slug: string) => `Read AGENTS.md and create the course from the request requests/${slug}.json.`,
     writeModule: (id: string, module: number) =>

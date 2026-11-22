@@ -98,6 +98,8 @@ export function useData<T>(url: string | null): Data<T> {
  * among listeners; the browser reconnects on its own if the server restarts.
  */
 const listeners = new Set<(e: CourseEvent) => void>()
+/** what the connected agent is doing (`event: agent`), for the run panels */
+const agentListeners = new Set<(payload: unknown) => void>()
 let source: EventSource | null = null
 
 function connect() {
@@ -111,6 +113,36 @@ function connect() {
       /* malformed event: ignore it, the next one will come */
     }
   })
+  source.addEventListener('agent', (m) => {
+    try {
+      const payload = JSON.parse((m as MessageEvent).data) as unknown
+      for (const listen of agentListeners) listen(payload)
+    } catch {
+      /* malformed event: ignore it */
+    }
+  })
+}
+
+function disconnectIfIdle() {
+  if (listeners.size === 0 && agentListeners.size === 0 && source) {
+    source.close()
+    source = null
+  }
+}
+
+/** The connected agent's events (text, tool calls, permission requests, status), as they happen. */
+export function useAgentEvents(onReceive: (payload: unknown) => void) {
+  const ref = useRef(onReceive)
+  ref.current = onReceive
+  useEffect(() => {
+    const listen = (p: unknown) => ref.current(p)
+    agentListeners.add(listen)
+    connect()
+    return () => {
+      agentListeners.delete(listen)
+      disconnectIfIdle()
+    }
+  }, [])
 }
 
 export function useCourseEvents(onReceive: (e: CourseEvent) => void) {
@@ -122,10 +154,7 @@ export function useCourseEvents(onReceive: (e: CourseEvent) => void) {
     connect()
     return () => {
       listeners.delete(listen)
-      if (listeners.size === 0 && source) {
-        source.close()
-        source = null
-      }
+      disconnectIfIdle()
     }
   }, [])
 }

@@ -21,6 +21,8 @@ import { LANGUAGE_DATA } from '@shared/languages'
 import { useData, useCourseEvents } from '@/lib/api'
 import { Bar, Button, LinkButton, Loading, Command, ScreenError, Panel, Badge, join } from '@/components/ui'
 import { ShareDialog } from '@/course/ShareDialog'
+import { RunWithAgent } from '@/agent/RunWithAgent'
+import type { AgentTask } from '@/agent/useAgents'
 import { useT } from '@/i18n'
 import { Syllabus, stepsOf, stepKey, statusOf, upNextOf, type Step } from '@/course/Syllabus'
 
@@ -171,6 +173,14 @@ function ModuleBand({
   const doneCount = module.lessons.filter((a) => a.completed).length
   const t = useT()
   const step = course.nextStep
+  // the same step as a task for the connected agent (the server builds the prompt from it)
+  const task: AgentTask | null = !step
+    ? null
+    : step.correction
+      ? { kind: 'fix', slug: course.id, file: step.file, problem: step.problem ?? '' }
+      : step.module !== null
+        ? { kind: 'module', slug: course.id, module: step.module }
+        : { kind: 'file', slug: course.id, file: step.file }
   const request = !step
     ? null
     : step.correction
@@ -212,6 +222,7 @@ function ModuleBand({
             <Sparkle size={16} weight="fill" className="text-accent-ink" />
             {module.state === 'with_errors' ? t.course.askToFix : t.course.askToWrite}
           </p>
+          {task && <RunWithAgent task={task} className="mb-3" />}
           <Command text={request} />
           {module.problems.length > 0 && (
             <ul className="mt-3 space-y-1 text-sm text-error/90">

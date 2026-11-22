@@ -6,7 +6,7 @@
 
 import type { ReactNode } from 'react'
 import { NavLink } from 'react-router-dom'
-import { House, PencilSimpleLine, UserCircle, UsersThree, X } from '@phosphor-icons/react'
+import { House, PencilSimpleLine, Robot, UserCircle, UsersThree, X } from '@phosphor-icons/react'
 import { FocusPanel } from '@/focus/FocusPanel'
 import { Brand } from './Brand'
 import { join } from './ui'
@@ -17,6 +17,7 @@ const DESTINATIONS = [
   { to: '/', navKey: 'home', icon: House, end: true },
   { to: '/new', navKey: 'newCourse', icon: PencilSimpleLine, end: false },
   { to: '/community', navKey: 'community', icon: UsersThree, end: false },
+  { to: '/agent', navKey: 'agent', icon: Robot, end: false },
   { to: '/profile', navKey: 'profile', icon: UserCircle, end: false },
 ] as const
 
