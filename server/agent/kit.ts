@@ -20,6 +20,7 @@ import { z } from 'zod'
 import { SCHEMAS } from '../../scripts/course.js'
 import { config } from '../config.js'
 import { HttpError } from '../errors.js'
+import { checkToken } from '../security.js'
 
 export interface KitStatus {
   /** false in the web version: the repository is the workspace */
@@ -40,11 +41,14 @@ const kitFolder = () => path.join(config.resourcesFolder, 'agent-kit')
 const inWorkspace = (...parts: string[]) => path.join(config.workspaceFolder, ...parts)
 const hash = (content: Buffer | string) => createHash('sha256').update(content).digest('hex')
 
-/** Writes through a temporary file, so a crash never leaves half a file for the AI (or the app) to read. */
-function writeAtomic(target: string, content: string | Buffer) {
+/**
+ * Writes through a temporary file, so a crash never leaves half a file for the AI (or the app) to read. The rename
+ * replaces whatever is at the target — a symlink planted there is replaced, never followed.
+ */
+function writeAtomic(target: string, content: string | Buffer, mode?: number) {
   mkdirSync(path.dirname(target), { recursive: true })
   const temp = `${target}.${process.pid}.tmp`
-  writeFileSync(temp, content)
+  writeFileSync(temp, content, mode === undefined ? undefined : { mode })
   renameSync(temp, target)
 }
 
@@ -62,9 +66,19 @@ export function kitFiles(folder = kitFolder(), prefix = ''): string[] {
 
 export const kitVersion = () => readFileSync(path.join(kitFolder(), 'VERSION'), 'utf8').trim()
 
+/**
+ * The manifest lives in the workspace, where the AI can write: never trust its paths. Only real kit files survive the
+ * read, so a planted `../../somewhere` can never reach a write or a delete.
+ */
 function readManifest(): Manifest | null {
   try {
-    return manifestSchema.parse(JSON.parse(readFileSync(inWorkspace('.learning', 'agent-kit.json'), 'utf8')))
+    const raw = manifestSchema.parse(JSON.parse(readFileSync(inWorkspace('.learning', 'agent-kit.json'), 'utf8')))
+    const known = new Set(kitFiles())
+    return {
+      version: raw.version,
+      files: Object.fromEntries(Object.entries(raw.files).filter(([f]) => known.has(f))),
+      conflicts: raw.conflicts.filter((f) => known.has(f)),
+    }
   } catch {
     return null
   }
@@ -127,7 +141,10 @@ export function kitStatus(): KitStatus {
 /** The person chose: `replace` takes the new version (`.new`), `keep` keeps theirs. */
 export function resolveConflict(file: string, choice: 'replace' | 'keep'): KitStatus {
   const manifest = readManifest()
-  if (!manifest?.conflicts.includes(file)) throw new HttpError(404, 'No such conflict.', 'not_found')
+  // the file must be a real kit file (the manifest is already filtered, but say it here too: this path is written)
+  if (!kitFiles().includes(file) || !manifest?.conflicts.includes(file)) {
+    throw new HttpError(404, 'No such conflict.', 'not_found')
+  }
   const target = inWorkspace(file)
   const fresh = readFileSync(path.join(kitFolder(), file))
   if (choice === 'replace') writeAtomic(target, fresh)
@@ -143,7 +160,7 @@ function writeSchemas() {
   mkdirSync(folder, { recursive: true })
   for (const [name, schema] of Object.entries(SCHEMAS)) {
     const json = z.toJSONSchema(schema, { io: 'input', unrepresentable: 'any' })
-    writeFileSync(path.join(folder, `${name}.schema.json`), `${JSON.stringify(json, null, 2)}\n`)
+    writeAtomic(path.join(folder, `${name}.schema.json`), `${JSON.stringify(json, null, 2)}\n`)
   }
 }
 
@@ -192,10 +209,14 @@ console.log(answer.data.output)
 process.exit(answer.data.code)
 `
 
-/** Called once the server listens: the port is only known then (random in the desktop app). */
-export function writeSession(port: number, token: string) {
+/**
+ * Called once the server listens: the port is only known then (random in the desktop app). The token written here is
+ * the narrow CHECK token, which only opens \`/api/check\` (\`security.ts\`): the AI reads this file, and must not get
+ * the page's full session (progress, publishing to the community…). Readable by the person's user only.
+ */
+export function writeSession(port: number, token: string = checkToken) {
   if (!config.separateWorkspace) return
-  writeAtomic(inWorkspace('.learning', 'session.json'), `${JSON.stringify({ port, token, pid: process.pid })}\n`)
+  writeAtomic(inWorkspace('.learning', 'session.json'), `${JSON.stringify({ port, token, pid: process.pid })}\n`, 0o600)
   writeAtomic(inWorkspace('.learning', 'validate.mjs'), VALIDATOR)
 }
 

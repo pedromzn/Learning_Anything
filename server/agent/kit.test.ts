@@ -1,9 +1,10 @@
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { generatedKit, workspaceManual } from '../../scripts/agent-kit.js'
 import { config } from '../config.js'
+import { checkToken } from '../security.js'
 import { clearSession, installKit, kitStatus, resolveConflict, writeSession } from './kit.js'
 
 const original = { workspace: config.workspaceFolder, separate: config.separateWorkspace }
@@ -43,12 +44,22 @@ describe('the agent kit in a separate workspace', () => {
     expect(readFileSync(manual, 'utf8')).toBe('my own notes')
   })
 
-  it('writes the validator and the session, and clears the session on shutdown', () => {
-    writeSession(4321, 'tok')
-    expect(JSON.parse(readFileSync(path.join(workspace, '.learning', 'session.json'), 'utf8'))).toMatchObject({
-      port: 4321,
-      token: 'tok',
-    })
+  it('never trusts the paths in the manifest (the AI can write it)', () => {
+    installKit()
+    writeFileSync(
+      path.join(workspace, '.learning', 'agent-kit.json'),
+      JSON.stringify({ version: '1', files: { '../escape.txt': 'x' }, conflicts: ['../escape.txt'] }),
+    )
+    expect(kitStatus().conflicts).toEqual([])
+    expect(() => resolveConflict('../escape.txt', 'replace')).toThrow(/No such conflict/)
+    expect(existsSync(path.join(workspace, '..', 'escape.txt'))).toBe(false)
+  })
+
+  it('writes the validator and a session readable only by the person, and clears it on shutdown', () => {
+    writeSession(4321)
+    const session = path.join(workspace, '.learning', 'session.json')
+    expect(JSON.parse(readFileSync(session, 'utf8'))).toMatchObject({ port: 4321, token: checkToken })
+    if (process.platform !== 'win32') expect(statSync(session).mode & 0o777).toBe(0o600)
     expect(readFileSync(path.join(workspace, '.learning', 'validate.mjs'), 'utf8')).toMatch(/\/api\/check/)
     clearSession()
     expect(existsSync(path.join(workspace, '.learning', 'session.json'))).toBe(false)

@@ -62,10 +62,10 @@ export async function createApp({ token = sessionToken }: { token?: string } = {
  * kit and the session file the AI's validator reads. A failure here never stops the app — it only means the AI side is
  * degraded, and the console says why.
  */
-export function startServices(port: number, token: string = sessionToken): () => void {
+export function startServices(port: number): () => void {
   try {
     installKit()
-    writeSession(port, token)
+    writeSession(port)
   } catch (error) {
     console.warn('The agent kit was not installed in the workspace:', error instanceof Error ? error.message : error)
   }

@@ -23,6 +23,14 @@ export const TOKEN_COOKIE = 'la_session'
 
 export const sessionToken: string = process.env.LA_API_TOKEN || randomBytes(32).toString('base64url')
 
+/**
+ * A second, narrow token for the AI's validator in a workspace (`.learning/session.json`): it opens `/api/check`
+ * and nothing else. The AI can read that file; it must not get the page's session, which reaches the person's
+ * progress and publishes to the community with their GitHub account.
+ */
+export const checkToken: string = randomBytes(32).toString('base64url')
+const CHECK_PATH = '/check'
+
 const LOCAL_HOSTNAMES = new Set(['127.0.0.1', 'localhost', '[::1]'])
 
 /** `127.0.0.1:3040` → `127.0.0.1`; `[::1]:3040` → `[::1]`. Null when the header is malformed. */
@@ -74,10 +82,12 @@ function cookieToken(header: string | undefined): string | undefined {
 }
 
 /** Every `/api` route requires the session token: the page's cookie, or the header (scripts, tests). */
-export function requireToken(expected: string = sessionToken): RequestHandler {
+export function requireToken(expected: string = sessionToken, check: string = checkToken): RequestHandler {
   return (req, res, next) => {
     const given = req.headers[TOKEN_HEADER] ?? cookieToken(req.headers.cookie)
-    if (typeof given !== 'string' || !sameToken(given, expected)) {
+    const narrow =
+      req.method === 'POST' && req.path === CHECK_PATH && typeof given === 'string' && sameToken(given, check)
+    if (!narrow && (typeof given !== 'string' || !sameToken(given, expected))) {
       res.status(401).json({ error: 'Missing or wrong session token.', code: 'unauthorized' })
       return
     }

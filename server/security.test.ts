@@ -4,6 +4,7 @@ import type { Server } from 'node:http'
 import { request } from 'node:http'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { mountApi } from './main.js'
+import { checkToken } from './security.js'
 import { openDb, setDb } from './progress/db.js'
 
 const TOKEN = 'security-test-token'
@@ -52,6 +53,30 @@ describe('the local API lock', () => {
     const page = await send('/page')
     expect(page.cookie.join()).toMatch(/la_session=security-test-token; Path=\/; HttpOnly; SameSite=Strict/)
     expect((await send('/api/courses', { cookie: `other=1; la_session=${TOKEN}` })).status).toBe(200)
+  })
+
+  it('the validator token opens /api/check and nothing else', async () => {
+    const post = (path: string) =>
+      new Promise<number>((resolve, reject) => {
+        const req = request(
+          {
+            host: '127.0.0.1',
+            port,
+            path,
+            method: 'POST',
+            headers: { host: `127.0.0.1:${port}`, 'x-la-token': checkToken, 'content-type': 'application/json' },
+          },
+          (res) => {
+            res.resume()
+            res.on('end', () => resolve(res.statusCode ?? 0))
+          },
+        )
+        req.on('error', reject)
+        req.end(JSON.stringify({ command: 'validate', args: ['--all'] }))
+      })
+    expect(await post('/api/check')).toBe(200)
+    expect(await post('/api/requests')).toBe(401)
+    expect((await send('/api/courses', { 'x-la-token': checkToken })).status).toBe(401)
   })
 
   it('refuses another site and DNS rebinding, even with the token', async () => {
