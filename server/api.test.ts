@@ -8,12 +8,12 @@ import path from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import '../shared/zodPortuguese.js'
 import type { Item } from '../shared/course.js'
-import { apiRouter } from './api.js'
 import { config } from './config.js'
-import { handleError } from './errors.js'
+import { mountApi } from './main.js'
 import { getDb, openDb, setDb } from './progress/db.js'
 import { localDay } from '../shared/gamification.js'
 
+const TOKEN = 'api-test-token'
 let server: Server
 let base: string
 let tmp: string
@@ -23,10 +23,7 @@ beforeAll(async () => {
   tmp = mkdtempSync(path.join(tmpdir(), 'la-api-'))
   config.requestsFolder = path.join(tmp, 'requests')
   setDb(openDb(':memory:'))
-  const app = express()
-  app.use(express.json())
-  app.use('/api', apiRouter)
-  app.use('/api', handleError)
+  const app = mountApi(express(), TOKEN)
   server = await new Promise((ok) => {
     const s = app.listen(0, '127.0.0.1', () => ok(s))
   })
@@ -43,10 +40,14 @@ afterAll(async () => {
 
 const apiBase = () => base
 
+/** A direct request carrying the session token (what the page's cookie does in the app). */
+const authed = (url: string, init: RequestInit = {}) =>
+  fetch(url, { ...init, headers: { 'x-la-token': TOKEN, ...(init.headers as Record<string, string> | undefined) } })
+
 async function call(method: string, filePath: string, body?: unknown) {
   const r = await fetch(`${base}${filePath}`, {
     method: method,
-    headers: body === undefined ? undefined : { 'content-type': 'application/json' },
+    headers: { 'x-la-token': TOKEN, ...(body === undefined ? {} : { 'content-type': 'application/json' }) },
     body: body === undefined ? undefined : JSON.stringify(body),
   })
   const type = r.headers.get('content-type') ?? ''
@@ -194,7 +195,7 @@ describe('the API', () => {
 
   it('events: opens the SSE stream', async () => {
     const controller = new AbortController()
-    const r = await fetch(`${base}/events`, { signal: controller.signal })
+    const r = await authed(`${base}/events`, { signal: controller.signal })
     expect(r.headers.get('content-type')).toContain('text/event-stream')
     controller.abort()
   })
@@ -222,7 +223,7 @@ describe('focus mode', () => {
   })
 
   it('serves the MediaPipe WebAssembly and rejects an unknown model', async () => {
-    const wasm = await fetch(`${base}/focus/files/wasm/vision_wasm_internal.js`)
+    const wasm = await authed(`${base}/focus/files/wasm/vision_wasm_internal.js`)
     expect(wasm.status).toBe(200)
     expect((await call('GET', '/focus/files/models/outro.bin')).status).toBe(404)
     expect((await call('GET', '/focus/files/models/..%2F..%2Fpackage.json')).status).toBe(404)
@@ -236,7 +237,7 @@ describe('focus mode', () => {
   })
 
   it('accepts the sendBeacon (text/plain) sent when the tab closes', async () => {
-    const r = await fetch(`${base}/focus/sessions`, {
+    const r = await authed(`${base}/focus/sessions`, {
       method: 'POST',
       headers: { 'content-type': 'text/plain;charset=UTF-8' },
       body: JSON.stringify({ ...session, id: 'sessao-teste-0002', completed: false }),
@@ -292,7 +293,7 @@ describe('Feynman lesson', () => {
   it('rejects a conversation that does not end with the student and audio of an odd type', async () => {
     const r = await call('POST', `${base}/conversation`, { history: [{ who: 'mandy', text: 'oi' }] })
     expect(r.status).toBe(422)
-    const audio = await fetch(`${apiBase()}${base}/listen`, {
+    const audio = await authed(`${apiBase()}${base}/listen`, {
       method: 'POST',
       headers: { 'content-type': 'text/plain' },
       body: 'oi',

@@ -28,7 +28,7 @@ const execFileAsync = promisify(execFile)
 /** where the installed engine lives: the Python environment and the model files (outside git) */
 export const VOICE_FOLDER = path.join(config.dataFolder, 'voice')
 export const CACHE_FOLDER = path.join(config.dataFolder, 'cache', 'audio')
-export const ENGINE_SCRIPT = path.join(config.root, 'voice', 'kokoro_worker.py')
+export const ENGINE_SCRIPT = path.join(config.resourcesFolder, 'voice', 'kokoro_worker.py')
 
 export const ENGINES = ['kokoro', 'silence'] as const
 export type Engine = (typeof ENGINES)[number]

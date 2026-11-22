@@ -17,9 +17,9 @@ import { VOICE_FOLDER, ffmpegInstalled, enginePython, FFMPEG_HELP } from '../vid
 
 const execFileAsync = promisify(execFile)
 
-export const LISTENER_SCRIPT = path.join(config.root, 'voice', 'whisper_worker.py')
+export const LISTENER_SCRIPT = path.join(config.resourcesFolder, 'voice', 'whisper_worker.py')
 export const WHISPER_FOLDER = path.join(VOICE_FOLDER, 'whisper')
-export const LISTENER_REQUIREMENTS = path.join(config.root, 'voice', 'requirements-listener.txt')
+export const LISTENER_REQUIREMENTS = path.join(config.resourcesFolder, 'voice', 'requirements-listener.txt')
 
 export const WHISPER_SIZES = ['base', 'small', 'medium'] as const
 export type WhisperSize = (typeof WHISPER_SIZES)[number]

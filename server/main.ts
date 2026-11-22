@@ -4,8 +4,11 @@
  * - `npm run dev`: Vite runs as middleware (with hot reload) — no second process, no proxy.
  * - `npm start`: serves the already built `dist/`.
  *
- * There is no login: the app is local and for a single person. That is why it listens on 127.0.0.1 by default —
- * opening it to the network (`HOST=0.0.0.0`) is up to whoever runs it, and the README warns about it.
+ * - the desktop app (Electron main) imports `createApp()` and listens on a random port of its own.
+ *
+ * There is no login: the app is local and for a single person. It listens on 127.0.0.1, every request goes through the
+ * Host/Origin check and every `/api` route through the session token (`security.ts`): any website open in the browser
+ * can try to call 127.0.0.1.
  */
 
 import express from 'express'
@@ -16,16 +19,25 @@ import '../shared/zodPortuguese.js'
 import { config } from './config.js'
 import { apiRouter } from './api.js'
 import { handleError } from './errors.js'
+import { checkHostAndOrigin, handOutSession, requireToken, sessionToken } from './security.js'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 
-export async function createApp() {
-  const app = express()
+/** The guarded API: Host/Origin on everything, the token on `/api`. Shared with the tests, so they test the real lock. */
+export function mountApi(app: express.Express, token: string = sessionToken): express.Express {
   app.disable('x-powered-by')
+  app.use(checkHostAndOrigin)
+  app.use(handOutSession(token))
+  app.use('/api', requireToken(token))
   app.use(express.json({ limit: '1mb' }))
   app.use('/api', apiRouter)
   app.use('/api', (_req, res) => res.status(404).json({ error: 'Route not found.', code: 'not_found' }))
   app.use('/api', handleError)
+  return app
+}
+
+export async function createApp({ token = sessionToken }: { token?: string } = {}) {
+  const app = mountApi(express(), token)
 
   if (config.production) {
     const dist = path.join(ROOT, 'dist')
