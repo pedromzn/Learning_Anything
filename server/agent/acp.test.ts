@@ -1,4 +1,4 @@
-import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { existsSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
@@ -96,10 +96,22 @@ describe('the ACP client against a real subprocess', () => {
   })
 
   it('the file guard: only inside the workspace, never .learning', () => {
-    expect(insideWorkspace('courses/x/brief.json')).toBe(path.join(workspace, 'courses/x/brief.json'))
+    expect(insideWorkspace('courses/x/brief.json')).toBe(path.join(realpathSync(workspace), 'courses/x/brief.json'))
     expect(() => insideWorkspace('../outside.txt')).toThrow()
     expect(() => insideWorkspace('/etc/passwd')).toThrow()
     expect(() => insideWorkspace('.learning/session.json')).toThrow()
+    // the same folder on macOS and Windows
+    expect(() => insideWorkspace('.LEARNING/session.json')).toThrow()
+  })
+
+  it('the file guard follows links: a symlink inside the workspace cannot lead outside it', () => {
+    const outside = mkdtempSync(path.join(tmpdir(), 'la-outside-'))
+    try {
+      symlinkSync(outside, path.join(workspace, 'escape'), 'dir')
+      expect(() => insideWorkspace('escape/file.txt')).toThrow()
+    } finally {
+      rmSync(outside, { recursive: true, force: true })
+    }
   })
 })
 
