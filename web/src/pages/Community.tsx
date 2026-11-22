@@ -4,12 +4,13 @@
  * from GitHub; without internet it shows the copy in this folder.
  */
 
+import { VideosButton } from '@/setup/VideosButton'
 import { useMemo, useState } from 'react'
 import { ArrowsClockwise, CloudSlash, MagnifyingGlass, ShareNetwork } from '@phosphor-icons/react'
 import type { CommunityCourse, CommunityList, InstallResult } from '@shared/community'
 import { LANGUAGES, LANGUAGE_DATA, type Language } from '@shared/languages'
 import { api, useData } from '@/lib/api'
-import { Badge, Button, Command, Header, LinkButton, Loading, Panel, ScreenError, join } from '@/components/ui'
+import { Badge, Button, Header, LinkButton, Loading, Panel, ScreenError, join } from '@/components/ui'
 import { CourseCover } from '@/course/CourseCover'
 import { errorMessage, useT } from '@/i18n'
 
@@ -196,7 +197,7 @@ function CommunityCard({
         {done && (
           <div className="mt-3">
             <p className="mb-2 text-xs text-ink-soft">{t.community.installedNote}</p>
-            <Command text={`npm run course:video -- ${c.slug}`} />
+            <VideosButton slug={c.slug} />
           </div>
         )}
         {problem && <p className="mt-3 text-sm text-error">{problem}</p>}

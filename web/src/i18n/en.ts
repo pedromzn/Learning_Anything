@@ -117,6 +117,12 @@ export const en = {
   },
 
   /** the command the person pastes into their AI */
+  videos: {
+    generate: (n: number) => `Generate videos (${n})`,
+    progress: (i: number, n: number) => `Generating video ${i} of ${n}…`,
+    note: 'Rendered on this computer: a few minutes per video. The first time also downloads the renderer’s browser (~150 MB).',
+  },
+
   setup: {
     title: 'Optional parts',
     note: 'Everything works without them; each one adds something. They are installed on this computer, once.',
@@ -214,8 +220,7 @@ export const en = {
     reviewLesson: 'Review the lesson',
     getStarted: 'Start',
     openLesson: 'Open the lesson',
-    videoNotGenerated:
-      'The video hasn’t been generated yet, so the lesson opens as slides. To generate it with a voice:',
+    videoNotGenerated: 'The video hasn’t been generated yet, so the lesson opens as slides.',
     feynmanType: (module: number) => `Feynman technique, module ${module}`,
     youTaughtMandy: 'You taught Mandy',
     teachMandy: 'Teach Mandy',

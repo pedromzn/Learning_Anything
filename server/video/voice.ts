@@ -12,18 +12,15 @@
  * is cached by the hash of engine, voice and text.
  */
 
+import { ffmpegAvailable, runTool } from './ffmpeg.js'
 import { createHash } from 'node:crypto'
-import { execFile } from 'node:child_process'
 import { existsSync, promises as fs } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import { promisify } from 'node:util'
 import { config } from '../config.js'
 import { narrationSeconds } from '../../shared/video.js'
 import { LANGUAGE_DATA, DEFAULT_LANGUAGE, ALL_VOICES, voiceLanguage, type Language } from '../../shared/languages.js'
 import { PythonProcess } from './pythonProcess.js'
-
-const execFileAsync = promisify(execFile)
 
 /** where the installed engine lives: the Python environment and the model files (outside git) */
 export const VOICE_FOLDER = path.join(config.dataFolder, 'voice')
@@ -112,18 +109,9 @@ export const enginePython = (platform: NodeJS.Platform = process.platform): stri
 
 // ── availability ─────────────────────────────────────────────────────────────
 
-async function commandExists(command: string, args: string[] = ['--version']): Promise<boolean> {
-  try {
-    await execFileAsync(command, args, { timeout: 10_000 })
-    return true
-  } catch (error) {
-    // the command exists but exited with an error: still "exists"; only ENOENT means it is not installed
-    return (error as NodeJS.ErrnoException).code !== 'ENOENT'
-  }
-}
-
+/** ffmpeg and ffprobe are available: the person's own, or the ones bundled with the video renderer (`ffmpeg.ts`). */
 export async function ffmpegInstalled(): Promise<boolean> {
-  return (await commandExists('ffmpeg', ['-version'])) && (await commandExists('ffprobe', ['-version']))
+  return ffmpegAvailable()
 }
 
 export const FFMPEG_HELP =
@@ -177,7 +165,7 @@ const kokoro = new PythonProcess('voice engine', () => ({
 // ── generation ───────────────────────────────────────────────────────────────
 
 export async function fileDuration(file: string): Promise<number> {
-  const { stdout } = await execFileAsync('ffprobe', [
+  const { stdout } = await runTool('ffprobe', [
     '-v',
     'error',
     '-show_entries',
@@ -190,7 +178,7 @@ export async function fileDuration(file: string): Promise<number> {
 }
 
 async function toMp3(input: string, output: string) {
-  await execFileAsync('ffmpeg', [
+  await runTool('ffmpeg', [
     '-y',
     '-v',
     'error',
@@ -209,7 +197,7 @@ async function toMp3(input: string, output: string) {
 }
 
 async function generateSilence(text: string, output: string) {
-  await execFileAsync('ffmpeg', [
+  await runTool('ffmpeg', [
     '-y',
     '-v',
     'error',

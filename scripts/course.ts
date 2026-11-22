@@ -128,7 +128,7 @@ const VIDEO_LABEL: Record<VideoStatus, string> = {
   outdated: 'video OUT OF DATE (the script changed after the render)',
 }
 
-function lessonStatus(course: ReadCourse, a: ReadLesson): VideoStatus | null {
+export function lessonStatus(course: ReadCourse, a: ReadLesson): VideoStatus | null {
   if (a.plan.type !== 'video' || !a.content) return null
   const ready = readReadyVideo(course.id, a.module, a.order)
   return videoStatus(a.content as Script, ready, existsSync(videoFolder(course.id, a.module, a.order)))

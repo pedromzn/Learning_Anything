@@ -4,18 +4,15 @@
  * Nothing is kept.
  */
 
-import { execFile } from 'node:child_process'
+import { runTool } from '../video/ffmpeg.js'
 import { existsSync, readdirSync } from 'node:fs'
 import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
-import { promisify } from 'node:util'
 import { config } from '../config.js'
 import { PythonProcess } from '../video/pythonProcess.js'
 import { LANGUAGE_DATA, type Language } from '../../shared/languages.js'
 import { VOICE_FOLDER, ffmpegInstalled, enginePython, FFMPEG_HELP } from '../video/voice.js'
-
-const execFileAsync = promisify(execFile)
 
 export const LISTENER_SCRIPT = path.join(config.resourcesFolder, 'voice', 'whisper_worker.py')
 export const WHISPER_FOLDER = path.join(VOICE_FOLDER, 'whisper')
@@ -104,20 +101,7 @@ export async function transcribe(
     const input = path.join(folder, `speech.${extension}`)
     const wav = path.join(folder, 'speech.wav')
     await writeFile(input, audio)
-    await execFileAsync('ffmpeg', [
-      '-y',
-      '-v',
-      'error',
-      '-i',
-      input,
-      '-ac',
-      '1',
-      '-ar',
-      '16000',
-      '-c:a',
-      'pcm_s16le',
-      wav,
-    ])
+    await runTool('ffmpeg', ['-y', '-v', 'error', '-i', input, '-ac', '1', '-ar', '16000', '-c:a', 'pcm_s16le', wav])
     const r = await whisper.send({ wav, hint, language: LANGUAGE_DATA[language].whisper })
     return typeof r.text === 'string' ? r.text.trim() : ''
   } finally {

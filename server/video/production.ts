@@ -13,17 +13,15 @@
  */
 
 import { createHash } from 'node:crypto'
-import { spawn, execFile } from 'node:child_process'
-import { promises as fs } from 'node:fs'
+import { spawn } from 'node:child_process'
+import { existsSync, mkdirSync, promises as fs, writeFileSync } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import { promisify } from 'node:util'
 import { config } from '../config.js'
 import { narrate } from './voice.js'
+import { canWriteHls, runTool } from './ffmpeg.js'
 import type { Language } from '../../shared/languages.js'
 import type { Script, ReadyVideo } from '../../shared/video.js'
-
-const execFileAsync = promisify(execFile)
 
 /* a breath between scenes, so the cut does not chop the speech in the middle of the last word */
 export const BREATH_MS = 600
@@ -96,13 +94,61 @@ export function pausesOf(script: Script, starts: number[], durations: number[]):
   )
 }
 
+/**
+ * The renderer process. From the repository: \`npx tsx render/src/cli.ts\`. In the desktop app (\`LA_RENDER_CLI\`): the
+ * compiled renderer, run by the app's own Electron as Node. Its working directory is a folder in the data folder,
+ * because Remotion downloads its headless Chrome next to the nearest \`package.json\` above it — the app's own folder is
+ * read-only in some installs (the Linux AppImage), the data folder never is.
+ */
+function startRenderer(folder: string) {
+  const compiled = process.env.LA_RENDER_CLI
+  if (!compiled) {
+    return spawn('npx', ['tsx', 'render/src/cli.ts', folder], { cwd: config.root, shell: process.platform === 'win32' })
+  }
+  const cwd = path.join(config.dataFolder, 'render')
+  mkdirSync(cwd, { recursive: true })
+  if (!existsSync(path.join(cwd, 'package.json'))) writeFileSync(path.join(cwd, 'package.json'), '{"private":true}\n')
+  return spawn(process.execPath, [compiled, folder], {
+    cwd,
+    env: { ...process.env, ELECTRON_RUN_AS_NODE: '1', ...esbuildBinary() },
+  })
+}
+
+/**
+ * Remotion's bundler runs esbuild, whose JavaScript lives in the app's asar archive and would try to start its binary
+ * from there (executables cannot run from inside an archive): point it at the unpacked copy.
+ */
+function esbuildBinary(): Record<string, string> {
+  const modules = process.env.LA_NODE_MODULES
+  if (!modules) return {}
+  const unpacked = modules.replace(`app.asar`, `app.asar.unpacked`)
+  const binary =
+    process.platform === 'win32'
+      ? path.join(unpacked, '@esbuild', `win32-${process.arch}`, 'esbuild.exe')
+      : path.join(unpacked, '@esbuild', `${process.platform}-${process.arch}`, 'bin', 'esbuild')
+  return existsSync(binary) ? { ESBUILD_BINARY_PATH: binary } : {}
+}
+
+/** An HLS playlist with the whole video as one segment (when ffmpeg cannot cut it into segments). */
+export function singleSegmentPlaylist(seconds: number): string {
+  const duration = seconds.toFixed(3)
+  return [
+    '#EXTM3U',
+    '#EXT-X-VERSION:3',
+    `#EXT-X-TARGETDURATION:${Math.ceil(seconds)}`,
+    '#EXT-X-MEDIA-SEQUENCE:0',
+    '#EXT-X-PLAYLIST-TYPE:VOD',
+    `#EXTINF:${duration},`,
+    'part-000.ts',
+    '#EXT-X-ENDLIST',
+    '',
+  ].join('\n')
+}
+
 /** Runs the render as a child process; the last stdout line is the result JSON, progress comes on stderr. */
 function renderVideo(folder: string, onProgress?: (m: string) => void): Promise<void> {
   return new Promise((resolve, reject) => {
-    const child = spawn('npx', ['tsx', 'render/src/cli.ts', folder], {
-      cwd: config.root,
-      shell: process.platform === 'win32',
-    })
+    const child = startRenderer(folder)
     let output = ''
     let childError = ''
     const limit = setTimeout(() => {
@@ -155,28 +201,56 @@ export async function produceVideo(request: VideoRequest, options: ProductionOpt
 
     await fs.writeFile(path.join(job, 'job.json'), JSON.stringify({ script, scenes, language: request.language }))
     notify('Rendering the video (the first render downloads the Remotion Chrome)')
-    await renderVideo(job, notify)
+    try {
+      await renderVideo(job, notify)
+    } catch (error) {
+      // the first launch of a freshly downloaded Chrome can take longer than Remotion waits (the system checks the new
+      // binary): the second attempt finds it ready
+      if (!/Timed out .*connect to the browser/i.test(error instanceof Error ? error.message : '')) throw error
+      notify('Starting the renderer again (the first launch of its browser was slow)')
+      await renderVideo(job, notify)
+    }
 
     /* HLS: the video in 6 s segments, so it starts playing quickly and the browser only downloads what it will show */
     notify('Converting to HLS')
     const hls = path.join(job, 'hls')
     await fs.mkdir(hls)
-    await execFileAsync('ffmpeg', [
-      '-y',
-      '-v',
-      'error',
-      '-i',
-      path.join(job, 'video.mp4'),
-      '-c',
-      'copy',
-      '-hls_time',
-      '6',
-      '-hls_playlist_type',
-      'vod',
-      '-hls_segment_filename',
-      path.join(hls, 'part-%03d.ts'),
-      path.join(hls, 'index.m3u8'),
-    ])
+    if (await canWriteHls()) {
+      await runTool('ffmpeg', [
+        '-y',
+        '-v',
+        'error',
+        '-i',
+        path.join(job, 'video.mp4'),
+        '-c',
+        'copy',
+        '-hls_time',
+        '6',
+        '-hls_playlist_type',
+        'vod',
+        '-hls_segment_filename',
+        path.join(hls, 'part-%03d.ts'),
+        path.join(hls, 'index.m3u8'),
+      ])
+    } else {
+      // the ffmpeg bundled with Remotion has no HLS muxer: one MPEG-TS segment and a playlist written here
+      await runTool('ffmpeg', [
+        '-y',
+        '-v',
+        'error',
+        '-i',
+        path.join(job, 'video.mp4'),
+        '-c',
+        'copy',
+        '-bsf:v',
+        'h264_mp4toannexb',
+        '-f',
+        'mpegts',
+        path.join(hls, 'part-000.ts'),
+      ])
+      const seconds = scenes.reduce((sum, c) => sum + c.durationMs, 0) / 1000
+      await fs.writeFile(path.join(hls, 'index.m3u8'), singleSegmentPlaylist(seconds))
+    }
 
     const starts: number[] = []
     let cursor = 0

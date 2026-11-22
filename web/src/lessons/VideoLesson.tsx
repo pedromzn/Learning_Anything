@@ -9,6 +9,7 @@
  * hls.js runs without a worker (`enableWorker: false`); Safari uses native HLS.
  */
 
+import { VideosButton } from '@/setup/VideosButton'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import Hls from 'hls.js'
 import katex from 'katex'
@@ -17,7 +18,7 @@ import type { StudentScene, VideoContent } from '@shared/api'
 import type { StudentItem, AttemptResult } from '@shared/course'
 import { compileFunction } from '@shared/video'
 import { Item, type ItemActions } from './Item'
-import { Button, Command, Panel, Badge, join } from '@/components/ui'
+import { Button, Panel, Badge, join } from '@/components/ui'
 import { useT } from '@/i18n'
 import { LANGUAGE_DATA, type Language } from '@shared/languages'
 
@@ -245,7 +246,7 @@ function Slides({
     <div className="flex flex-col gap-4">
       <Panel className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-[14px] text-ink-soft">{t.video.notGenerated}</p>
-        <Command text={`npm run course:video -- ${courseId}`} className="sm:max-w-md" />
+        <VideosButton slug={courseId} />
       </Panel>
 
       <div

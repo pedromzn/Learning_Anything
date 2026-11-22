@@ -21,13 +21,17 @@ extraResources:
     filter: ['*.py', 'requirements*.txt']
   - from: render
     to: render
-    filter: ['src/**', 'tsconfig.json']
+    filter: ['src/**', 'example/**', 'tsconfig.json']
+  # the scenes import the contracts from shared/ (Remotion bundles them at render time)
+  - from: shared
+    to: shared
+    filter: ['*.ts', '!*.test.ts']
   - from: courses
     to: examples
     filter: ['**/*.json', '!**/*.video.json']
-asarUnpack:
-  - node_modules/@remotion/**
-  - node_modules/remotion/**
+# No asar archive: the video renderer (Remotion's webpack and esbuild, its compositor and ffmpeg) reads and runs
+# files from node_modules, which a child process cannot do inside an archive. A slightly bigger install, plain files.
+asar: false
 mac:
   category: public.app-category.education
   target:

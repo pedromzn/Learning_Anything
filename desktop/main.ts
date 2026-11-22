@@ -46,6 +46,10 @@ function prepareEnvironment() {
   process.env.LA_WORKSPACE = resolveWorkspace(userData, app.getPath('documents'))
   process.env.LA_DATA = userData
   process.env.LA_RESOURCES = resources
+  // the video renderer: compiled next to this file, scenes from the resources, packages from the app itself
+  process.env.LA_RENDER_CLI = path.join(here, 'render.mjs')
+  process.env.LA_RENDER_SOURCE = path.join(resources, 'render', 'src')
+  process.env.LA_NODE_MODULES = path.join(app.getAppPath(), 'node_modules')
   process.env.HOST = '127.0.0.1'
 }
 

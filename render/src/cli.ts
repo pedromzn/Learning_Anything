@@ -21,6 +21,13 @@ import { FPS } from './theme.ts'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 const RENDER_ROOT = path.resolve(HERE, '..')
+/**
+ * In the desktop app this file runs compiled (`dist-desktop/render.mjs`) and the scenes ship as resources: the app says
+ * where the sources are (`LA_RENDER_SOURCE`, the folder with `index.ts`) and where its packages are
+ * (`LA_NODE_MODULES`). From the repository, both default to this checkout.
+ */
+const SOURCE = process.env.LA_RENDER_SOURCE || HERE
+const NODE_MODULES = process.env.LA_NODE_MODULES || path.resolve(RENDER_ROOT, '../node_modules')
 
 const jobSchema = z.object({
   script: scriptSchema,
@@ -64,7 +71,7 @@ const adjustWebpack: WebpackOverrideFn = (config) => {
         ...(config.resolve as { extensionAlias?: object } | undefined)?.extensionAlias,
         '.js': ['.ts', '.tsx', '.js'],
       },
-      modules: [...(config.resolve?.modules ?? ['node_modules']), path.resolve(RENDER_ROOT, '../node_modules')],
+      modules: [...(config.resolve?.modules ?? ['node_modules']), NODE_MODULES],
     },
   }
 }
@@ -76,7 +83,7 @@ async function renderVideo(folder: string) {
 
   warning('Bundling...')
   const address = await bundle({
-    entryPoint: path.join(HERE, 'index.ts'),
+    entryPoint: path.join(SOURCE, 'index.ts'),
     publicDir: folder,
     webpackOverride: adjustWebpack,
   })

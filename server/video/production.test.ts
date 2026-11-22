@@ -41,3 +41,13 @@ describe('script hash', () => {
     expect(scriptHash(script([scene('a')]))).toBe(scriptHash(script([scene('a')])))
   })
 })
+
+describe('a video without HLS segments', () => {
+  it('gets a one-segment playlist the player reads like any other', async () => {
+    const { singleSegmentPlaylist } = await import('./production.js')
+    const playlist = singleSegmentPlaylist(291.5)
+    expect(playlist).toContain('#EXT-X-TARGETDURATION:292')
+    expect(playlist).toContain('#EXTINF:291.500,\npart-000.ts')
+    expect(playlist.trim().endsWith('#EXT-X-ENDLIST')).toBe(true)
+  })
+})

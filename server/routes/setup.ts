@@ -18,6 +18,7 @@ import { forgetOllamaState, ollamaState } from '../feynman/brain.js'
 import { listenerInstalled } from '../feynman/listener.js'
 import { modelsState } from '../focus/models.js'
 import { ffmpegInstalled, kokoroInstalled } from '../video/voice.js'
+import { pendingVideos, startVideos, videoJob } from '../video/jobs.js'
 
 export const setupRouter = Router()
 
@@ -97,4 +98,19 @@ setupRouter.post('/examples', (_req, res) => {
   }
   if (!added.length) throw new HttpError(409, 'No example courses left to add.', 'nothing_to_add')
   res.status(201).json({ data: added })
+})
+
+// ── videos ───────────────────────────────────────────────────────────────────
+
+/** How many video lessons of a course need a render, and the job producing them (if any). */
+setupRouter.get('/courses/:slug/videos', (req, res) => {
+  const slug = String(req.params.slug)
+  if (!validSlug(slug)) throw new HttpError(404, 'Course not found.', 'not_found')
+  res.json({ data: { pending: pendingVideos(slug).lessons.length, job: videoJob(slug) } })
+})
+
+setupRouter.post('/courses/:slug/videos', (req, res) => {
+  const slug = String(req.params.slug)
+  if (!validSlug(slug)) throw new HttpError(404, 'Course not found.', 'not_found')
+  res.status(202).json({ data: startVideos(slug) })
 })

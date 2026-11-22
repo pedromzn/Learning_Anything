@@ -22,6 +22,7 @@ import { useData, useCourseEvents } from '@/lib/api'
 import { Bar, Button, LinkButton, Loading, Command, ScreenError, Panel, Badge, join } from '@/components/ui'
 import { ShareDialog } from '@/course/ShareDialog'
 import { RunWithAgent } from '@/agent/RunWithAgent'
+import { VideosButton } from '@/setup/VideosButton'
 import type { AgentTask } from '@/agent/useAgents'
 import { useT } from '@/i18n'
 import { Syllabus, stepsOf, stepKey, statusOf, upNextOf, type Step } from '@/course/Syllabus'
@@ -69,10 +70,8 @@ function StepDetail({
         body = (
           <>
             {body}
-            <p className="mt-3 text-sm text-ink-faint">
-              {t.course.videoNotGenerated}{' '}
-              <code className="font-mono text-ink-soft">npm run course:video -- {course.id}</code>
-            </p>
+            <p className="mt-3 text-sm text-ink-faint">{t.course.videoNotGenerated}</p>
+            <VideosButton slug={course.id} className="mt-2" />
           </>
         )
       }

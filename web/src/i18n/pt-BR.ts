@@ -106,6 +106,12 @@ export const ptBR: Dictionary = {
     track: 'Acompanhar a IA escrevendo',
   },
 
+  videos: {
+    generate: (n: number) => `Gerar vídeos (${n})`,
+    progress: (i: number, n: number) => `Gerando o vídeo ${i} de ${n}…`,
+    note: 'Gerados neste computador: alguns minutos por vídeo. Na primeira vez, também baixa o navegador do renderizador (~150 MB).',
+  },
+
   setup: {
     title: 'Partes opcionais',
     note: 'Tudo funciona sem elas; cada uma acrescenta algo. São instaladas neste computador, uma vez.',
@@ -204,7 +210,7 @@ export const ptBR: Dictionary = {
     reviewLesson: 'Rever a aula',
     getStarted: 'Começar',
     openLesson: 'Abrir a aula',
-    videoNotGenerated: 'O vídeo ainda não foi gerado, então a aula abre em slides. Para gerar com voz:',
+    videoNotGenerated: 'O vídeo ainda não foi gerado, então a aula abre em slides.',
     feynmanType: (module) => `Técnica Feynman, módulo ${module}`,
     youTaughtMandy: 'Você ensinou a Mandy',
     teachMandy: 'Ensine a Mandy',

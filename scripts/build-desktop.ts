@@ -35,3 +35,16 @@ await build({
   external: ['electron'],
   logLevel: 'info',
 })
+
+// the video renderer, run by the app as a child process (Electron as Node): `render/src` itself ships as a resource,
+// because Remotion bundles the scenes at render time
+await build({
+  entryPoints: [path.join(root, 'render', 'src', 'cli.ts')],
+  outfile: path.join(root, 'dist-desktop', 'render.mjs'),
+  bundle: true,
+  platform: 'node',
+  format: 'esm',
+  target: 'node24',
+  packages: 'external',
+  logLevel: 'info',
+})
