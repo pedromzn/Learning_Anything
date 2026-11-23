@@ -23,3 +23,7 @@ __pycache__/
 # the desktop build
 dist-desktop/
 release/
+
+# each person's own courses: the repository ships none (community courses live in community/courses/)
+courses/*
+!courses/.gitkeep

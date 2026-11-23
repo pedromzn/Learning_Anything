@@ -12,7 +12,7 @@ files:
   - package.json
   - '!**/*.map'
 # Real files, outside the asar archive: Python reads the workers, the renderer bundles render/ and reads its assets,
-# and the agent kit and the example courses are copied into the person's workspace
+# and the agent kit is copied into the person's workspace
 extraResources:
   - from: agent-kit
     to: agent-kit
@@ -26,9 +26,6 @@ extraResources:
   - from: shared
     to: shared
     filter: ['*.ts', '!*.test.ts']
-  - from: courses
-    to: examples
-    filter: ['**/*.json', '!**/*.video.json']
 # No asar archive: the video renderer (Remotion's webpack and esbuild, its compositor and ffmpeg) reads and runs
 # files from node_modules, which a child process cannot do inside an archive. A slightly bigger install, plain files.
 asar: false

@@ -5,8 +5,8 @@
  * only the microphone and camera permissions (Mandy's lesson, focus mode), and only for the app's own origin.
  *
  * Paths: the courses live in a workspace folder, `~/Documents/Learning Anything` by default; the progress, the voice,
- * the focus models and the keychain-encrypted keys live in `userData`; the agent kit, the Python workers, the video
- * renderer and the example courses ship as extra resources (they must be real files: Python and the renderer cannot
+ * the focus models and the keychain-encrypted keys live in `userData`; the agent kit, the Python workers and the video
+ * renderer ship as extra resources (they must be real files: Python and the renderer cannot
  * read inside the asar archive). Copied from Find Dreams' desktop main.
  */
 

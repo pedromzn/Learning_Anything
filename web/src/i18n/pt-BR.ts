@@ -131,7 +131,6 @@ export const ptBR: Dictionary = {
     folderNote: 'Seus cursos são arquivos comuns numa pasta sua.',
     revealFolder: 'Mostrar a pasta dos cursos',
     chooseFolder: 'Escolher outra pasta',
-    addExamples: (n: number) => `Adicionar os ${n} cursos de exemplo`,
   },
 
   agent: {

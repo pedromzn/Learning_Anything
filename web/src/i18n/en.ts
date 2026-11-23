@@ -141,7 +141,6 @@ export const en = {
     folderNote: 'Your courses are plain files in a folder of yours.',
     revealFolder: 'Show the courses folder',
     chooseFolder: 'Choose another folder',
-    addExamples: (n: number) => `Add the ${n} example courses`,
   },
 
   agent: {

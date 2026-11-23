@@ -48,8 +48,7 @@ yet**, so the system warns you the first time:
 
 Then:
 
-1. Pick your language. Your courses folder is created in `Documents/Learning Anything`; the home screen offers the
-   four example courses.
+1. Pick your language. Your courses folder is created in `Documents/Learning Anything`.
 2. Open **Your AI**: choose an installed agent and press **Test**. Each agent signs in once with its own CLI, in a
    terminal (`claude`, `codex login`, `gemini`…). No agent? Every step also shows a prompt to paste into any AI opened
    in your courses folder.

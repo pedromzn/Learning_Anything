@@ -141,22 +141,3 @@ export function SetupSection() {
   )
 }
 
-/** The example courses that ship with the desktop app, offered in an empty folder. */
-export function ExamplesButton({ onAdded }: { onAdded: () => void }) {
-  const t = useT()
-  const examples = useData<string[]>('/api/examples')
-  if (!examples.data?.length) return null
-  return (
-    <Button
-      variant="subtle"
-      className="mt-3"
-      onClick={async () => {
-        await api.post('/api/examples')
-        await examples.reload()
-        onAdded()
-      }}
-    >
-      {t.setup.addExamples(examples.data.length)}
-    </Button>
-  )
-}

@@ -1,19 +1,15 @@
 /**
  * `/api/setup`: the optional parts, installed from the app (the desktop has no npm; the web version may use the same
  * buttons or the npm scripts). Each install runs once in the background, in this process, and the page polls its state.
- * Also `/api/examples`: in a separate workspace (the desktop), the example courses that ship with the app, copied into
- * the person's folder when they ask.
  */
 
-import { cpSync, existsSync, readdirSync } from 'node:fs'
-import path from 'node:path'
 import { Router } from 'express'
 import { z } from 'zod'
 import { install as installVoice } from '../../scripts/voice.js'
 import { installFeynman } from '../../scripts/feynman.js'
 import { config } from '../config.js'
 import { HttpError } from '../errors.js'
-import { invalidateCache, listSlugs, validSlug } from '../courses/repository.js'
+import { validSlug } from '../courses/repository.js'
 import { forgetOllamaState, ollamaState } from '../feynman/brain.js'
 import { listenerInstalled } from '../feynman/listener.js'
 import { modelsState } from '../focus/models.js'
@@ -65,39 +61,6 @@ setupRouter.post('/setup/:part', (req, res) => {
     )
   }
   res.status(202).json({ data: jobs[part] })
-})
-
-// ── example courses (desktop) ────────────────────────────────────────────────
-
-const examplesFolder = () => path.join(config.resourcesFolder, 'examples')
-
-function availableExamples(): string[] {
-  if (!config.separateWorkspace || !existsSync(examplesFolder())) return []
-  const installed = new Set(listSlugs())
-  return readdirSync(examplesFolder(), { withFileTypes: true })
-    .filter((e) => e.isDirectory() && validSlug(e.name) && !installed.has(e.name))
-    .map((e) => e.name)
-    .sort()
-}
-
-setupRouter.get('/examples', (_req, res) => {
-  res.json({ data: availableExamples() })
-})
-
-setupRouter.post('/examples', (_req, res) => {
-  const added: string[] = []
-  for (const slug of availableExamples()) {
-    // never over a course the person has: availableExamples already left out the slugs that exist
-    cpSync(path.join(examplesFolder(), slug), path.join(config.coursesFolder, slug), {
-      recursive: true,
-      errorOnExist: true,
-      force: false,
-    })
-    invalidateCache(slug)
-    added.push(slug)
-  }
-  if (!added.length) throw new HttpError(409, 'No example courses left to add.', 'nothing_to_add')
-  res.status(201).json({ data: added })
 })
 
 // ── videos ───────────────────────────────────────────────────────────────────
